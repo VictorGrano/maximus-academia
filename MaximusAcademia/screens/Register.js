@@ -42,12 +42,21 @@ const RegistroScreen = () => {
           const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
           const user = userCredential.user;
 
+<<<<<<< HEAD
           // // Enviar e-mail de verificação
           // await sendEmailVerification(user);
           // Alert.alert(
           //   'E-mail de verificação enviado',
           //   'Um e-mail de verificação foi enviado para sua conta. Por favor, verifique seu e-mail para poder fazer login.'
           // );
+=======
+          // Enviar e-mail de verificação
+          await sendEmailVerification(user);
+          Alert.alert(
+            'E-mail de verificação enviado',
+            'Um e-mail de verificação foi enviado para sua conta. Por favor, verifique seu e-mail para poder fazer login.'
+          );
+>>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
 
           // Salvar outros detalhes do usuário no Firestore
           await addDoc(collection(db, 'usuarios'), {

@@ -9,6 +9,10 @@ const ExerciseSearchScreen = () => {
     const [searchQuery, setSearchQuery] = useState('');
 
     useEffect(() => {
+<<<<<<< HEAD
+=======
+        // Chamada inicial para obter todos os exercícios
+>>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
         getExercises();
     }, []);
 
