@@ -4,7 +4,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../services/fireBaseConfig';
 import { Ionicons } from '@expo/vector-icons';
+<<<<<<< HEAD
 import { useFocusEffect } from '@react-navigation/native';
+=======
+>>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
 
 const SettingsScreen = ({ navigation }) => {
   const [name, setName] = useState('');
@@ -15,6 +18,7 @@ const SettingsScreen = ({ navigation }) => {
   const [telefoneError, setTelefoneError] = useState(null);
   const [emailError, setEmailError] = useState(null);
 
+<<<<<<< HEAD
   const loadUserData = async () => {
     try {
       const currentUser = await AsyncStorage.getItem('userToken');
@@ -44,6 +48,35 @@ const SettingsScreen = ({ navigation }) => {
       loadUserData();
     }, [])
   );
+=======
+  useEffect(() => {
+    const loadUserData = async () => {
+      try {
+        const currentUser = await AsyncStorage.getItem('userToken');
+        if (currentUser) {
+          const uid = currentUser
+          const q = query(collection(db, 'usuarios'), where('uid', '==', uid));
+          const querySnapshot = await getDocs(q);
+
+          if (!querySnapshot.empty) {
+            const userData = querySnapshot.docs[0].data();
+            setDocId(querySnapshot.docs[0].id);
+            setName(userData.NomeCompleto);
+            setTelefone(userData.Telefone);
+            setEmail(userData.Email);
+            setImagem(userData.imagem_perfil);
+          } else {
+            console.log('Usuário não encontrado.');
+          }
+        }
+      } catch (error) {
+        console.log('Erro ao carregar dados do usuário:', error);
+      }
+    };
+
+    loadUserData();
+  }, []);
+>>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
 
   // Função para fazer logout
   const handleLogout = async () => {
@@ -65,11 +98,15 @@ const SettingsScreen = ({ navigation }) => {
     <View style={styles.container}>
       <TouchableOpacity onPress={handleEditProfile}>
         <View style={styles.userDataContainer}>
+<<<<<<< HEAD
           {imagem ? (
             <Image source={{ uri: imagem }} style={styles.userImage} />
           ) : (
             <Ionicons name="person-circle-outline" size={140} color="white" />
           )}
+=======
+          <Image source={{uri: imagem}} style={styles.userImage} />
+>>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
           <Text style={styles.userName}>{name}</Text>
           <Text style={styles.userEmail}>{email}</Text>
           <Text style={styles.userPhoneNumber}>{telefone}</Text>
@@ -85,10 +122,17 @@ const SettingsScreen = ({ navigation }) => {
         <TouchableOpacity style={styles.settingItem}>
           <Text style={styles.settingText}>Feedback</Text>
         </TouchableOpacity>
+<<<<<<< HEAD
         <TouchableOpacity style={styles.settingItem}>
           <Text style={styles.settingText}>Compartilhar</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.settingItem}>
+=======
+        <TouchableOpacity style={styles.settingItem} >
+          <Text style={styles.settingText}>Compartilhar</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.settingItem} >
+>>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
           <Text style={styles.settingText}>Ajuda e Suporte</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.settingItem}>
@@ -96,7 +140,11 @@ const SettingsScreen = ({ navigation }) => {
         </TouchableOpacity>
         <TouchableOpacity onPress={handleLogout} style={styles.logout}>
           <Text style={styles.logoutText}>Logout</Text>
+<<<<<<< HEAD
           <Ionicons name="exit-outline" color={'white'} />
+=======
+          <Ionicons name='exit-outline' color={'white'}></Ionicons>
+>>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
         </TouchableOpacity>
       </ScrollView>
     </View>
@@ -157,7 +205,11 @@ const styles = StyleSheet.create({
   logoutText: {
     color: 'white',
     marginRight: 10,
+<<<<<<< HEAD
   },
+=======
+  }
+>>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
 });
 
 export default SettingsScreen;

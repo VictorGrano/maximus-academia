@@ -188,7 +188,11 @@ const MensalidadeScreen = () => {
             {mensalidade.planos && mensalidade.planos.map((plano, index) => (
               <View key={index}>
                 <Text style={styles.data}>Benefícios: {plano.beneficios}</Text>
+<<<<<<< HEAD
                 <Text style={styles.data}>Valor:<Text style={styles.valorDestacado}>R${plano.preço}</Text></Text>
+=======
+                <Text style={styles.data}>Valor: <Text style={styles.valorDestacado}>{plano.preço}</Text></Text>
+>>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
               </View>
             ))}
           </View>
