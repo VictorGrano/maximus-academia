@@ -17,10 +17,7 @@
     "@react-navigation/stack": "^6.3.25",
     "axios": "^1.6.8",
     "expo": "~50.0.8",
-<<<<<<< HEAD
     "expo-document-picker": "~11.10.1",
-=======
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
     "expo-image-picker": "~14.7.1",
     "expo-status-bar": "~1.11.1",
     "firebase": "^10.8.1",
@@ -34,22 +31,13 @@
     "react-native-image-picker": "^7.1.0",
     "react-native-sound": "^0.11.2",
     "react-navigation": "^5.0.0",
-<<<<<<< HEAD
     "rn-fetch-blob": "^0.12.0"
-=======
-    "rn-fetch-blob": "^0.12.0",
-    "expo-document-picker": "~11.10.1"
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
   },
   "devDependencies": {
     "@babel/core": "^7.20.0"
   },
-<<<<<<< HEAD
   "private": true,
   "author": "",
   "license": "ISC",
   "description": ""
-=======
-  "private": true
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
 }

@@ -53,38 +53,24 @@ const ProfileScreen = ({ navigation }) => {
         const blob = await response.blob();
         const storageRef = ref(storage, `fotos_perfil/${auth.currentUser.uid}`);
         await uploadBytes(storageRef, blob);
-<<<<<<< HEAD
 
         // Aguarda a obtenção da URL de download antes de atualizar o estado
-=======
-  
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
         const downloadURL = await getDownloadURL(storageRef);
         setImageUrl(downloadURL); // Atualiza a URL da imagem
       }
       if (docId) {
         const userRef = doc(db, 'usuarios', docId);
         const userDoc = await getDoc(userRef);
-<<<<<<< HEAD
 
-=======
-  
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
         if (userDoc.exists()) {
           const userData = userDoc.data();
           const updatedData = {
             NomeCompleto: name !== userData.NomeCompleto ? name : userData.NomeCompleto,
             Email: email !== userData.Email ? email : userData.Email,
             Telefone: telefone !== userData.Telefone ? telefone : userData.Telefone,
-<<<<<<< HEAD
             imagem_perfil: localImage || userData.imagem_perfil, // Atualiza o campo 'imagem_perfil' com a nova URL da imagem ou mantém a URL anterior se não houver alteração
           };
 
-=======
-            imagem_perfil: imageUrl || userData.imagem_perfil, // Atualiza o campo 'imagem_perfil' com a nova URL da imagem ou mantém a URL anterior se não houver alteração
-          };
-  
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
           await updateDoc(userRef, updatedData);
           console.log('Dados do usuário atualizados com sucesso!');
           Alert.alert('Sucesso', 'Dados do usuário atualizados com sucesso!');
@@ -98,16 +84,9 @@ const ProfileScreen = ({ navigation }) => {
     } catch (error) {
       console.error('Erro ao atualizar dados do usuário:', error);
     }
-<<<<<<< HEAD
   };
 
   const handleImageUpload = async () => {
-=======
-  };  
-
-  const handleImageUpload = async () => {
-    try {
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
       const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permissionResult.granted) {
         alert('Permissão para acessar a galeria é necessária.');
@@ -120,17 +99,9 @@ const ProfileScreen = ({ navigation }) => {
         quality: 1,
       });
 
-<<<<<<< HEAD
       if (!pickerResult.canceled) {
         setLocalImage(pickerResult.assets[0].uri);
       }
-=======
-      setLocalImage(pickerResult.assets[0].uri);
-    }
-    catch (error) {
-      console.error('Erro ao fazer upload da imagem de perfil:', error);
-    }
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
   };
 
   const formatTelefone = (input) => {

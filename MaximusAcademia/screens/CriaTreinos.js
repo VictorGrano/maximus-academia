@@ -16,7 +16,9 @@ const CriarTreinosScreen = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [usuarios, setUsuarios] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [treinosUsuarioSelecionado, setTreinosUsuarioSelecionado] = useState([]);
+  const [treinosUsuarioSelecionado, setTreinosUsuarioSelecionado] = useState(
+    []
+  );
   const [selectedUser, setSelectedUser] = useState(null);
 
   useEffect(() => {
@@ -59,7 +61,10 @@ const CriarTreinosScreen = () => {
   const adicionarTreino = () => {
     if (selectedUser) {
       const novoTreino = `Treino ${treinosUsuarioSelecionado.length + 1}`;
-      setTreinosUsuarioSelecionado([...treinosUsuarioSelecionado, { id: Date.now(), nomeTreino: novoTreino }]);
+      setTreinosUsuarioSelecionado([
+        ...treinosUsuarioSelecionado,
+        { id: Date.now(), nomeTreino: novoTreino },
+      ]);
     }
   };
 
@@ -134,7 +139,14 @@ const CriarTreinosScreen = () => {
               source={{ uri: selectedUser.imagem_perfil }}
             />
           )}
-          <Text style={[styles.text, { marginLeft: selectedUser && selectedUser.imagem_perfil ? 10 : 0 }]}>
+          <Text
+            style={[
+              styles.text,
+              {
+                marginLeft: selectedUser && selectedUser.imagem_perfil ? 10 : 0,
+              },
+            ]}
+          >
             {selectedUser ? selectedUser.NomeCompleto : "Selecione a pessoa"}
           </Text>
         </TouchableOpacity>

@@ -52,13 +52,6 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
     }
   };
 
-<<<<<<< HEAD
-=======
-  const handleEdit = () => {
-    navigation.navigate('Editar Info', { uid: uid });
-  };
-
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
   const handleDeleteTreino = async (treinoId) => {
     try {
       const treinoDocRef = doc(db, 'treinos', treinoId);
@@ -85,12 +78,6 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
           <ActivityIndicator size="large" color="purple" style={styles.loading} />
         )}
       </View>
-<<<<<<< HEAD
-=======
-      <TouchableOpacity style={styles.largeButton} onPress={handleEdit}>
-        <Text style={{ color: 'white', fontWeight: 'bold' }}>Editar</Text>
-      </TouchableOpacity>
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
       <Text style={styles.sectionTitle}>Treinos</Text>
       <FlatList
         data={treinos}
@@ -121,49 +108,31 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-<<<<<<< HEAD
     backgroundColor: '#222222',
-=======
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 16,
     textAlign: 'center',
-<<<<<<< HEAD
     color: '#2ecc71', // Verde
   },
   userInfo: {
     padding: 16,
     backgroundColor: '#3D3D3D',
-=======
-    color: 'purple', // Verde
-  },
-  userInfo: {
-    padding: 16,
-    backgroundColor: 'white',
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
     borderRadius: 8,
     marginBottom: 16,
   },
   detail: {
     fontSize: 18,
     marginBottom: 8,
-<<<<<<< HEAD
     color: 'white',
-=======
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
   },
   loading: {
     marginTop: 20,
   },
   largeButton: {
-<<<<<<< HEAD
     backgroundColor: '#2ecc71',
-=======
-    backgroundColor: 'purple',
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
     padding: 15,
     borderRadius: 5,
     alignItems: 'center',
@@ -178,30 +147,18 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     textAlign: 'center',
     paddingVertical: 8,
-<<<<<<< HEAD
     color: '#2ecc71', // Verde
-=======
-    color: 'purple', // Verde
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
   },
   treinoCard: {
     padding: 20, // Aumentei o padding
     marginBottom: 15,
-<<<<<<< HEAD
     backgroundColor: '#3D3D3D',
-=======
-    backgroundColor: '#ffffff',
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
     borderRadius: 8,
   },
   treinoTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-<<<<<<< HEAD
     color: '#2ecc71', // Verde
-=======
-    color: 'purple', // Verde
->>>>>>> df60b6c2f5daa5d74340f22d24d654e287d24335
   },
   deleteButton: {
     backgroundColor: '#e74c3c',
