@@ -24,6 +24,7 @@ import GerenciarAcademiaScreen from './screens/GerenciarAcademia';
 import GerenciarUsuariosScreen from './screens/GerenciarUsuarios';
 import DetalhesUsuarioScreen from './screens/DetalhesUsuario';
 import CriarTreinosScreen from './screens/CriaTreinos';
+import GerenciarPersonaisScreen from './screens/GerenciarPersonais';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -207,6 +208,11 @@ const App = () => {
           name="Gerenciar Usuários"
           component={GerenciarUsuariosScreen}
           options={{ title: 'Gerenciar Usuários' }}
+        />
+        <Stack.Screen
+          name="Gerenciar Personais"
+          component={GerenciarPersonaisScreen}
+          options={{ title: 'Gerenciar Personais' }}
         />
         <Stack.Screen
           name="Detalhes Usuario"

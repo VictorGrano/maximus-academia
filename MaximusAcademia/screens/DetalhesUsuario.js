@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, FlatList } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, FlatList, Image } from 'react-native';
 import { collection, query, where, getDocs, doc, deleteDoc } from 'firebase/firestore';
 import { db } from '../services/fireBaseConfig';
 
@@ -69,6 +69,9 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
       <View style={styles.userInfo}>
         {usuario ? (
           <>
+          {usuario.imagem_perfil && (
+            <Image style={styles.imagem} src={usuario.imagem_perfil}/>
+          )}
             <Text style={styles.detail}>Nome Completo: {usuario?.NomeCompleto ?? 'N/A'}</Text>
             <Text style={styles.detail}>Telefone: {usuario?.Telefone ?? 'N/A'}</Text>
             <Text style={styles.detail}>Email: {usuario?.Email ?? 'N/A'}</Text>
@@ -110,6 +113,13 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#222222',
   },
+  imagem: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    marginBottom: 10,
+    marginRight: 20,
+  },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
@@ -118,6 +128,7 @@ const styles = StyleSheet.create({
     color: '#2ecc71', // Verde
   },
   userInfo: {
+    alignItems: "center",
     padding: 16,
     backgroundColor: '#3D3D3D',
     borderRadius: 8,
