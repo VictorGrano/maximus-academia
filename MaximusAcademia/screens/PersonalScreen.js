@@ -37,7 +37,6 @@ const PersonalDashboard = ({ navigation }) => {
 
       <View style={styles.card}>
         <Text style={styles.heading}>Gráfico de Progresso:</Text>
-        {/* Gráfico de progresso aqui */}
       </View>
     </View>
   );

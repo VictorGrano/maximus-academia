@@ -10,16 +10,19 @@ import {
   Image,
 } from "react-native";
 import { collection, query, getDocs, where } from "firebase/firestore";
-import { db } from "../services/fireBaseConfig"; // Importe sua configuração do Firebase aqui
+import { db } from "../services/fireBaseConfig";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const CriarTreinosScreen = () => {
+const CriarTreinosScreen = ({ navigation }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [usuarios, setUsuarios] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedUser, setSelectedUser] = useState(null);
   const [treinosUsuarioSelecionado, setTreinosUsuarioSelecionado] = useState(
     []
   );
-  const [selectedUser, setSelectedUser] = useState(null);
+  const [newTrainingName, setNewTrainingName] = useState("");
+  const [uid, setUid] = useState("");
 
   useEffect(() => {
     fetchUsuarios();
@@ -34,21 +37,6 @@ const CriarTreinosScreen = () => {
         ...doc.data(),
       }));
 
-      const promises = usuariosData.map(async (usuario) => {
-        const treinosQ = query(
-          collection(db, "treinos"),
-          where("uid", "==", usuario.uid)
-        );
-        const treinosSnapshot = await getDocs(treinosQ);
-        const treinosData = treinosSnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
-        usuario.treinos = treinosData;
-      });
-
-      await Promise.all(promises);
-
       const filteredUsuarios = usuariosData.filter((usuario) =>
         usuario.NomeCompleto.toLowerCase().includes(searchTerm.toLowerCase())
       );
@@ -59,20 +47,53 @@ const CriarTreinosScreen = () => {
   };
 
   const adicionarTreino = () => {
-    if (selectedUser) {
-      const novoTreino = `Treino ${treinosUsuarioSelecionado.length + 1}`;
-      setTreinosUsuarioSelecionado([
-        ...treinosUsuarioSelecionado,
-        { id: Date.now(), nomeTreino: novoTreino },
-      ]);
+    if (selectedUser && newTrainingName.trim() !== "") {
+      const novoTreino = {
+        id: Date.now().toString(),
+        nomeTreino: newTrainingName.trim(),
+        exercicios: [],
+      };
+      setTreinosUsuarioSelecionado([...treinosUsuarioSelecionado, novoTreino]);
+      setNewTrainingName("");
     }
   };
 
-  const removerTreino = (index) => {
-    const novosTreinos = [...treinosUsuarioSelecionado];
-    novosTreinos.splice(index, 1);
-    setTreinosUsuarioSelecionado(novosTreinos);
+  const navigateToAddExercises = (training) => {
+    AsyncStorage.getItem("userToken")
+      .then((idPersonal) => {
+        navigation.navigate("Adicionar Exercicio", {
+          uidUsuario: selectedUser.uid,
+          nomeTreino: training.nomeTreino, // Passando o nome do treino como parâmetro
+          idPersonal: idPersonal,
+        });
+      })
+      .catch((error) => {
+        console.error("Erro ao recuperar o ID do personal:", error);
+      });
   };
+
+  const fetchTreinos = async () => {
+    try {
+      if (selectedUser) {
+        const treinosQ = query(
+          collection(db, "treinos"),
+          where("uid", "==", selectedUser.uid)
+        );
+        const treinosSnapshot = await getDocs(treinosQ);
+        const treinosData = treinosSnapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+        setTreinosUsuarioSelecionado(treinosData);
+      }
+    } catch (error) {
+      console.error("Erro ao obter treinos:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchTreinos();
+  }, [selectedUser]);
 
   return (
     <View style={styles.container}>
@@ -99,7 +120,6 @@ const CriarTreinosScreen = () => {
                   onPress={() => {
                     setSelectedUser(item);
                     setModalVisible(false);
-                    setTreinosUsuarioSelecionado(item.treinos || []);
                   }}
                 >
                   <View style={styles.userItemContent}>
@@ -127,6 +147,7 @@ const CriarTreinosScreen = () => {
           </View>
         </View>
       </Modal>
+
       <View style={styles.card}>
         <Text style={styles.heading}>Pessoa</Text>
         <TouchableOpacity
@@ -151,37 +172,38 @@ const CriarTreinosScreen = () => {
           </Text>
         </TouchableOpacity>
       </View>
-      {selectedUser && treinosUsuarioSelecionado.length > 0 && (
-        <>
-          {treinosUsuarioSelecionado
-            .sort((a, b) => a.nomeTreino.localeCompare(b.nomeTreino))
-            .map((treino, index) => (
+
+      <View style={styles.treinosContainer}>
+        {selectedUser && (
+          <>
+            {treinosUsuarioSelecionado.map((treino, index) => (
               <View key={index} style={styles.card}>
                 <Text style={styles.heading}>{treino.nomeTreino}</Text>
-                <View style={styles.buttonsContainer}>
-                  <TouchableOpacity
-                    style={[styles.button, styles.moreButton]}
-                    onPress={adicionarTreino}
-                  >
-                    <Text style={styles.text}>Mais</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.button, styles.deleteButton]}
-                    onPress={() => removerTreino(index)}
-                  >
-                    <Text style={styles.text}>Excluir</Text>
-                  </TouchableOpacity>
-                </View>
+                <TouchableOpacity
+                  style={[styles.button, styles.addExerciseButton]}
+                  onPress={() => navigateToAddExercises(treino)}
+                >
+                  <Text style={styles.text}>Adicionar Exercícios</Text>
+                </TouchableOpacity>
               </View>
             ))}
-          <TouchableOpacity
-            style={[styles.button, styles.addTreinoButton]}
-            onPress={adicionarTreino}
-          >
-            <Text style={styles.text}>Adicionar Treino</Text>
-          </TouchableOpacity>
-        </>
-      )}
+            <View style={styles.card}>
+              <TextInput
+                style={styles.inputNomeTreino}
+                placeholder="Nome do treino"
+                value={newTrainingName}
+                onChangeText={setNewTrainingName}
+              />
+              <TouchableOpacity
+                style={[styles.button, styles.addTreinoButton]}
+                onPress={adicionarTreino}
+              >
+                <Text style={styles.text}>Adicionar Treino</Text>
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
+      </View>
     </View>
   );
 };
@@ -225,17 +247,24 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 10,
   },
-  moreButton: {
-    backgroundColor: "#2ecc71",
-  },
-  deleteButton: {
-    backgroundColor: "#ff3333",
+  addExerciseButton: {
+    backgroundColor: "#3498db",
   },
   addTreinoButton: {
-    backgroundColor: "#3498db",
+    backgroundColor: "#2ecc71",
   },
   buttonsContainer: {
     flexDirection: "row",
+  },
+  treinosContainer: {
+    flex: 1,
+  },
+  inputNomeTreino: {
+    backgroundColor: "#555",
+    color: "white",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    marginBottom: 10,
   },
   modalContainer: {
     flex: 1,

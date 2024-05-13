@@ -25,6 +25,8 @@ import GerenciarUsuariosScreen from './screens/GerenciarUsuarios';
 import DetalhesUsuarioScreen from './screens/DetalhesUsuario';
 import CriarTreinosScreen from './screens/CriaTreinos';
 import GerenciarPersonaisScreen from './screens/GerenciarPersonais';
+import AddExerciseToTrainingScreen from './screens/AddExercise';
+import VisualizarExerciciosScreen from './screens/VisualizaExercicio,';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -218,6 +220,16 @@ const App = () => {
           name="Detalhes Usuario"
           component={DetalhesUsuarioScreen}
           options={{ title: 'Detalhes do Usuário' }}
+        />
+        <Stack.Screen
+          name="Adicionar Exercicio"
+          component={AddExerciseToTrainingScreen}
+          options={{ title: 'Adicionar Exercícios' }}
+        />
+        <Stack.Screen
+          name="Visualiza Exercicio"
+          component={VisualizarExerciciosScreen}
+          options={{ title: 'Visualizar Exercícios' }}
         />
         <Stack.Screen
           name="UserScreen"

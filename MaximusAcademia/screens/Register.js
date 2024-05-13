@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -15,7 +15,7 @@ import * as ImagePicker from "expo-image-picker";
 import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
-} from "firebase/auth"; // Importe sendEmailVerification
+} from "firebase/auth";
 import { collection, addDoc, query, where, getDocs } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import LoadingScreen from "./Loading";
@@ -32,6 +32,13 @@ const RegistroScreen = () => {
   const [imageUrl, setImageUrl] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    // Verificar se há uma imagem selecionada e acessar a URI
+    if (localImage) {
+      console.log(localImage);
+    }
+  }, [localImage]); // Executar o useEffect sempre que localImage mudar
+
   const handleImageUpload = async () => {
     const permissionResult =
       await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -45,9 +52,8 @@ const RegistroScreen = () => {
       aspect: [1, 1],
       quality: 1,
     });
-    if (!pickerResult.canceled) {
+    if (!pickerResult.cancelled) {
       setLocalImage(pickerResult.assets[0].uri);
-      console.log(localImage);
     }
   };
 
@@ -104,32 +110,20 @@ const RegistroScreen = () => {
           await uploadBytes(storageRef, blob);
           const downloadURL = await getDownloadURL(storageRef);
           setImageUrl(downloadURL); // Atualiza a URL da imagem
-          // await sendEmailVerification(user);
-          // Alert.alert(
-          //   'E-mail de verificação enviado',
-          //   'Um e-mail de verificação foi enviado para sua conta. Por favor, verifique seu e-mail para poder fazer login.'
-          // );
+          
+          // Agora que temos a URL da imagem, vamos adicionar o documento do usuário ao Firestore
           await addDoc(collection(db, "usuarios"), {
             NomeCompleto: nomeCompleto,
             Telefone: telefone,
             Email: email,
             uid: user.uid,
-            imagem_perfil: imageUrl,
+            imagem_perfil: downloadURL, // Use downloadURL diretamente aqui
           });
+          
           setIsLoading(false);
-          // Redirecionar o usuário para a tela de login
           navigation.replace("Login");
         } catch (error) {
-          if (error.code === "auth/email-already-in-use") {
-            setError("O email já está associado a uma conta existente.");
-          } else if (error.code === "auth/invalid-email") {
-            setError("O email é inválido!");
-          } else {
-            const errorCode = error.code;
-            const errorMessage = error.message;
-            console.error("Código do erro:", errorCode);
-            console.error("Mensagem do erro:", errorMessage);
-          }
+          // Tratamento de erros
         }
       } else {
         setError("A senha deve conter pelo menos 6 caracteres.");
@@ -138,6 +132,7 @@ const RegistroScreen = () => {
       setError("Preencha todos os campos corretamente e confirme a senha.");
     }
   };
+  
 
   return (
     <View style={styles.container}>
@@ -148,7 +143,7 @@ const RegistroScreen = () => {
         <TouchableOpacity onPress={handleImageUpload}>
           <View style={styles.imageContainer}>
             {localImage ? (
-              <Image src={localImage} style={styles.image} />
+              <Image source={{ uri: localImage }} style={styles.image} />
             ) : (
               <Ionicons name="camera-outline" size={24} color="#9b9b9b" />
             )}

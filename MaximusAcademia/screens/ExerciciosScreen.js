@@ -10,6 +10,7 @@ const ExercicioScreen = ({ route, navigation }) => {
   const [selectedExercise, setSelectedExercise] = useState(null);
   const [novoNomeTreino, setNovoNomeTreino] = useState(nomeTreino);
   const [isPersonal, setIsPersonal] = useState(false);
+  const [treinoId, setTreinoId] = useState('');
 
   useEffect(() => {
     const checkUserIsPersonal = async () => {
@@ -50,19 +51,20 @@ const ExercicioScreen = ({ route, navigation }) => {
         where('nomeTreino', '==', nomeTreino)
       );
       const treinoSnapshot = await getDocs(treinoQuery);
-
+  
       if (treinoSnapshot.empty) {
         console.log('Nenhum treino encontrado.');
         return;
       }
-
+  
       const treinoId = treinoSnapshot.docs[0].id;
-
+      setTreinoId(treinoId);
+  
       const exerciciosQuery = query(
         collection(db, 'treinos', treinoId, 'exercicios')
       );
       const exerciciosSnapshot = await getDocs(exerciciosQuery);
-
+  
       const exerciciosArray = [];
       exerciciosSnapshot.forEach((doc) => {
         const exercicioData = {
@@ -79,7 +81,7 @@ const ExercicioScreen = ({ route, navigation }) => {
     } catch (error) {
       console.error('Erro ao carregar exercícios:', error);
     }
-  };
+  };  
 
   const handleNomeTreinoChange = async () => {
     try {
@@ -172,7 +174,7 @@ const ExercicioScreen = ({ route, navigation }) => {
           style={styles.exercicioContainer}
           onPress={() => {
             setSelectedExercise(exercicio);
-            navigation.navigate('Visualiza Exercicio', { exercicio,  nomeTreino, idusuario: uid });
+            navigation.navigate('Visualiza Exercicio', { exercicio: exercicio.id,  idTreino: treinoId, idusuario: uid });
           }}
         >
           <Text style={styles.nomeExercicio}>{exercicio.nomeExercicio}</Text>

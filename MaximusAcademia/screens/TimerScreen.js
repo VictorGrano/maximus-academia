@@ -1,47 +1,125 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Button } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, TextInput, TouchableOpacity, Button, StyleSheet } from 'react-native';
+import { CountdownCircleTimer } from 'react-native-countdown-circle-timer';
 
 const TimerScreen = () => {
-  const [seconds, setSeconds] = useState(0);
-  const [isActive, setIsActive] = useState(false);
-  const [isTimer, setIsTimer] = useState(false);
-
-  function toggle() {
-    setIsActive(!isActive);
-  }
-
-  function reset() {
-    setSeconds(0);
-    setIsActive(false);
-  }
-
-  function switchMode() {
-    setIsTimer(!isTimer);
-    reset();
-  }
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isTimerMode, setIsTimerMode] = useState(false);
+  const [timerMinutes, setTimerMinutes] = useState(0);
+  const [timerSeconds, setTimerSeconds] = useState(0);
+  const countdownRef = useRef(null);
 
   useEffect(() => {
     let interval = null;
-    if (isActive && !isTimer) {
+    if (isPlaying && !isTimerMode) {
       interval = setInterval(() => {
-        setSeconds(seconds => seconds + 1);
+        setTimerSeconds(timerSeconds => timerSeconds + 1);
       }, 1000);
-    } else if (isActive && isTimer) {
-      interval = setInterval(() => {
-        setSeconds(seconds => seconds - 1);
-      }, 1000);
-    } else if (!isActive && seconds !== 0 && !isTimer) {
+    } else if (!isPlaying && timerSeconds !== 0) {
       clearInterval(interval);
     }
+
     return () => clearInterval(interval);
-  }, [isActive, seconds, isTimer]);
+  }, [isPlaying, isTimerMode, timerSeconds]);
+
+  const handleStart = () => {
+    setIsPlaying(true);
+  };
+
+  const handlePause = () => {
+    setIsPlaying(false);
+  };
+
+  const handleRestart = () => {
+    setIsPlaying(false);
+    countdownRef.current && countdownRef.current.restart();
+    setTimerMinutes(0);
+    setTimerSeconds(0);
+  };
+
+  const formatTime = (time) => {
+    return time < 10 ? `0${time}` : `${time}`;
+  };
+
+  const handleChangeMinutes = (text) => {
+    const minutes = parseInt(text) || 0;
+    if (minutes >= 0) {
+      setTimerMinutes(minutes);
+    }
+  };
+
+  const handleChangeSeconds = (text) => {
+    const seconds = parseInt(text) || 0;
+    if (seconds >= 0 && seconds <= 59) {
+      setTimerSeconds(seconds);
+    }
+  };
+
+  const toggleMode = () => {
+    setIsTimerMode(!isTimerMode);
+  };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.time}>{isTimer ? `Tempo restante: ${seconds}s` : `Cronômetro: ${seconds}s`}</Text>
-      <Button title={isActive ? 'Pausar' : 'Iniciar'} onPress={toggle} />
-      <Button title="Resetar" onPress={reset} />
-      <Button title={isTimer ? 'Mudar para Cronômetro' : 'Mudar para Temporizador'} onPress={switchMode} />
+      {isTimerMode ? (
+        <CountdownCircleTimer
+          isPlaying={isPlaying}
+          duration={timerMinutes * 60 + timerSeconds}
+          size={200}
+          colors={['#2ecc71']}
+          onComplete={() => setIsPlaying(false)}
+          key={`${timerMinutes}:${timerSeconds}`}
+          ref={countdownRef}
+        >
+          {({ remainingTime, animatedColor }) => (
+            <View style={styles.timerContainer}>
+              <Text style={styles.timer}>
+                {formatTime(Math.floor(remainingTime / 60))}:
+                {formatTime(remainingTime % 60)}
+              </Text>
+            </View>
+          )}
+        </CountdownCircleTimer>
+      ) : (
+        <Text style={styles.timer}>
+          {`${formatTime(timerMinutes)}:${formatTime(timerSeconds)}`}
+        </Text>
+      )}
+      {isTimerMode && (
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={styles.input}
+            placeholder="Minutos"
+            keyboardType="numeric"
+            value={formatTime(timerMinutes)}
+            onChangeText={handleChangeMinutes}
+          />
+          <Text style={styles.inputSeparator}>:</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Segundos"
+            keyboardType="numeric"
+            value={formatTime(timerSeconds)}
+            onChangeText={handleChangeSeconds}
+          />
+        </View>
+      )}
+      <View style={styles.buttonsContainer}>
+        <TouchableOpacity style={styles.button} onPress={handleStart}>
+          <Text style={styles.buttonText}>Iniciar</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={handlePause}>
+          <Text style={styles.buttonText}>Pausar</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={handleRestart}>
+          <Text style={styles.buttonText}>Reiniciar</Text>
+        </TouchableOpacity>
+      </View>
+      <TouchableOpacity style={styles.modeButton} onPress={toggleMode}>
+        <Text style={styles.buttonText}>
+          {isTimerMode ? 'Modo Cronômetro' : 'Modo Temporizador'}
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -49,12 +127,57 @@ const TimerScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: '#222222',
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  time: {
-    fontSize: 48,
-    marginBottom: 30,
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  input: {
+    backgroundColor: 'white',
+    width: 60,
+    padding: 10,
+    borderRadius: 5,
+    textAlign: 'center',
+  },
+  inputSeparator: {
+    color: 'white',
+    fontSize: 20,
+    marginHorizontal: 10,
+  },
+  timerContainer: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  timer: {
+    fontSize: 60,
+    color: 'white',
+  },
+  buttonsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '80%',
+    marginTop: 20,
+  },
+  button: {
+    backgroundColor: '#2ecc71',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 5,
+  },
+  modeButton: {
+    backgroundColor: '#2ecc71',
+    marginTop: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 5,
+  },
+  buttonText: {
+    color: 'white',
+    fontWeight: 'bold',
   },
 });
 

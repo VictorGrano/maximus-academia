@@ -1,11 +1,35 @@
-import React from "react";
-import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { View, Animated, StyleSheet, Text } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 const LoadingScreen = () => {
+  const pulseAnimation = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnimation, {
+          toValue: 1.2,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnimation, {
+          toValue: 1,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+      ]),
+      { iterations: -1 }
+    ).start();
+  }, [pulseAnimation]);
+
   return (
     <View style={styles.container}>
-      <Text style={styles.loader}>Carregando</Text>
-      <ActivityIndicator size="large" color="#2ecc71" />
+      <View style={styles.background}></View>
+        <Animated.View style={{ transform: [{ scale: pulseAnimation }] }}>
+          <Ionicons name="fitness" size={100} color="#2ecc71" />
+          <Text style={styles.texto}>Carregando...</Text>
+        </Animated.View>
     </View>
   );
 };
@@ -13,28 +37,18 @@ const LoadingScreen = () => {
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0, 0, 0)", // Fundo escuro
     alignItems: "center",
     justifyContent: "center",
   },
-  loader: {
-    width: "fit-content",
-    fontWeight: "bold",
-    fontFamily: "monospace",
-    fontSize: 30,
-    color: "#2ecc71", // Cor verde #2ecc71 para o texto de carregamento
-    marginBottom: 20, // Espaço abaixo do texto de carregamento
-    clipPath: "inset(0 3ch 0 0)",
-    animationDuration: "1s",
-    animationName: "loadingAnimation",
-    animationTimingFunction: "steps(4)",
-    animationIterationCount: "infinite",
+  background: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "#222222", // Defina a cor do fundo aqui
   },
-  "@keyframes loadingAnimation": {
-    to: {
-      clipPath: "inset(0 -1ch 0 0)",
-    },
-  },
+  texto: {
+    color: '#2ecc71',
+    alignItems: "center",
+    marginLeft: 10,
+  }
 });
 
 export default LoadingScreen;
