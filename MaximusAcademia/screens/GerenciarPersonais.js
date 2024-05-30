@@ -2,15 +2,13 @@ import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
-  FlatList,
-  Alert,
-  Image,
-  Modal,
   TextInput,
-  ScrollView, 
-  TouchableHighlight
+  Modal,
+  FlatList,
+  StyleSheet,
+  Image,
+  Alert,
 } from "react-native";
 import {
   collection,
@@ -20,22 +18,18 @@ import {
   deleteDoc,
   addDoc,
   where,
-  getDoc,
 } from "firebase/firestore";
 import { db } from "../services/fireBaseConfig";
 
 const GerenciarPersonaisScreen = () => {
   const [personais, setPersonais] = useState([]);
   const [modalVisible, setModalVisible] = useState(false);
-  const [novoPersonalNome, setNovoPersonalNome] = useState("");
-  const [novoPersonalUID, setNovoPersonalUID] = useState("");
   const [usuarios, setUsuarios] = useState([]);
+  const [searchText, setSearchText] = useState("");
+  const [selectedUser, setSelectedUser] = useState(null);
 
   useEffect(() => {
     fetchPersonais();
-  }, []);
-
-  useEffect(() => {
     fetchUsuarios();
   }, []);
 
@@ -69,15 +63,20 @@ const GerenciarPersonaisScreen = () => {
       console.error("Erro ao buscar dados dos personais:", error);
     }
   };
-  
 
   const fetchUsuarios = async () => {
     try {
       const q = query(collection(db, "usuarios"));
       const qSnapshot = await getDocs(q);
-      const usuariosData = qSnapshot.docs.map((doc) => doc.data());
-      usuariosData.sort((a, b) => a.NomeCompleto.localeCompare(b.NomeCompleto));
-      setUsuarios(usuariosData);
+      const usuariosData = qSnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+
+      const filteredUsuarios = usuariosData.filter((usuario) =>
+        usuario.NomeCompleto.toLowerCase().includes(searchText.toLowerCase())
+      );
+      setUsuarios(filteredUsuarios);
     } catch (error) {
       console.error("Erro ao buscar dados dos usuários:", error);
     }
@@ -115,30 +114,19 @@ const GerenciarPersonaisScreen = () => {
 
   const selectUser = async (uid, NomeCompleto) => {
     try {
-      const selectedUser = usuarios.find(user => user.uid === uid);
       const novoPersonal = {
         NomePersonal: NomeCompleto,
-        id_personal: uid
+        id_personal: uid,
       };
-      if (selectedUser) {
-        await addDoc(collection(db, 'personal'), novoPersonal); // Não especificamos o ID do documento aqui
-        setModalVisible(false);
-        fetchPersonais();
-        Alert.alert(
-          "Sucesso!",
-          `${novoPersonal.NomePersonal} foi adicionado com sucesso aos personais!`,
-          [
-            {
-              text: "Ok",
-            },
-          ],
-          { cancelable: false }
-        );
-      } else {
-        console.error('Usuário não encontrado.');
-      }
+      await addDoc(collection(db, "personal"), novoPersonal);
+      setModalVisible(false);
+      fetchPersonais();
+      Alert.alert(
+        "Sucesso!",
+        `${novoPersonal.NomePersonal} foi adicionado com sucesso aos personais!`
+      );
     } catch (error) {
-      console.error('Erro ao selecionar usuário:', error);
+      console.error("Erro ao selecionar usuário:", error);
     }
   };
 
@@ -149,15 +137,13 @@ const GerenciarPersonaisScreen = () => {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.personalContainer}>
-            <View style={styles.profileContainer}>
-              {item.fotoPerfil && (
-                <Image
-                  source={{ uri: item.fotoPerfil }}
-                  style={styles.profileImage}
-                />
-              )}
-              <Text style={styles.personalName}>{item.nome}</Text>
-            </View>
+            {item.fotoPerfil && (
+              <Image
+                source={{ uri: item.fotoPerfil }}
+                style={styles.profileImage}
+              />
+            )}
+            <Text style={styles.personalName}>{item.nome}</Text>
             <TouchableOpacity
               onPress={() => handleDeletePersonal(item.id, item.nome)}
               style={styles.deleteButton}
@@ -177,30 +163,47 @@ const GerenciarPersonaisScreen = () => {
         animationType="slide"
         transparent={true}
         visible={modalVisible}
-        onRequestClose={() => {
-          setModalVisible(!modalVisible);
-        }}
+        onRequestClose={() => setModalVisible(false)}
       >
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Escolha um Usuário</Text>
-            <ScrollView>
-              {usuarios.map((usuario) => (
-                <TouchableHighlight
-                  key={usuario.id}
-                  onPress={() => selectUser(usuario.uid, usuario.NomeCompleto)}
+            <Text style={styles.modalTitle}>Selecione o Usuário</Text>
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Buscar..."
+              onChangeText={setSearchText}
+              value={searchText}
+            />
+            <FlatList
+              data={usuarios}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.userItem}
+                  onPress={() => {
+                    setSelectedUser(item);
+                    selectUser(item.uid, item.NomeCompleto);
+                    setModalVisible(false);
+                  }}
                 >
-                  <View style={styles.userItem}>
-                    <Text style={styles.userText}>
-                      {usuario.NomeCompleto}
-                    </Text>
+                  <View style={styles.userItemContent}>
+                    {item.imagem_perfil ? (
+                      <Image
+                        style={styles.userImage}
+                        source={{ uri: item.imagem_perfil }}
+                      />
+                    ) : (
+                      <View style={styles.emptyImage} />
+                    )}
+                    <Text style={styles.userText}>{item.NomeCompleto}</Text>
                   </View>
-                </TouchableHighlight>
-              ))}
-            </ScrollView>
+                </TouchableOpacity>
+              )}
+              keyExtractor={(item) => item.id}
+              contentContainerStyle={styles.flatListContent}
+            />
             <TouchableOpacity
-              onPress={() => setModalVisible(!modalVisible)}
               style={styles.cancelButton}
+              onPress={() => setModalVisible(false)}
             >
               <Text style={styles.buttonText}>Cancelar</Text>
             </TouchableOpacity>
@@ -218,7 +221,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   buttonText: {
-    color: '#fff',
+    color: "#fff",
   },
   cancelButton: {
     backgroundColor: "#ff3333",
@@ -241,7 +244,11 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 50,
     marginBottom: 10,
-    marginRight: 20,
+  },
+  imagemLista: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
   },
   personalName: {
     fontSize: 18,
@@ -278,53 +285,55 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
   },
   modalContent: {
-    backgroundColor: '#333',
+    backgroundColor: "#333",
     borderRadius: 10,
     padding: 20,
-    width: '80%',
-    maxHeight: '80%',
+    width: "80%",
+    maxHeight: "80%",
   },
   modalTitle: {
     fontSize: 20,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontWeight: "bold",
     marginBottom: 10,
+    color: "white",
   },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 5,
-    padding: 10,
+  searchInput: {
+    backgroundColor: "#444",
+    color: "white",
+    borderRadius: 10,
+    paddingHorizontal: 10,
     marginBottom: 10,
-  },
-  modalButton: {
-    backgroundColor: "#2ecc71",
-    borderRadius: 5,
-    paddingVertical: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 10,
-  },
-  modalButtonText: {
-    color: "#fff",
-    fontSize: 16,
-  },
-  profileContainer: {
-    flexDirection: "row",
-    alignItems: "center",
   },
   userItem: {
     padding: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#555',
+    borderBottomColor: "#555",
+  },
+  userItemContent: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  userImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 10,
+  },
+  emptyImage: {
+    width: 40,
+    height: 40,
+    marginRight: 10,
   },
   userText: {
-    color: '#fff',
+    color: "white",
+  },
+  flatListContent: {
+    flexGrow: 1,
   },
 });
 

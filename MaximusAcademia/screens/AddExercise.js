@@ -11,6 +11,7 @@ import {
 import { collection, getDocs, where, addDoc } from "firebase/firestore";
 import { db } from "../services/fireBaseConfig"; // Certifique-se de importar o arquivo de configuração do Firebase
 import { Ionicons } from "@expo/vector-icons";
+import LoadingScreen from "./Loading";
 
 const AddExerciseToTrainingScreen = ({ route, navigation }) => {
   const { uidUsuario, idPersonal } = route.params;
@@ -18,6 +19,7 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
   const [filteredExercises, setFilteredExercises] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedExercises, setSelectedExercises] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     getExercises();
@@ -25,6 +27,7 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
   }, []);
 
   const getExercises = async () => {
+    setIsLoading(true);
     try {
       const exerciciosRef = collection(db, "exercicios");
       const exerciciosSnapshot = await getDocs(exerciciosRef);
