@@ -37,6 +37,7 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
       }));
       setExercises(exerciciosData);
       setFilteredExercises(exerciciosData);
+      setIsLoading(false);
     } catch (error) {
       console.error("Erro ao obter exercícios:", error);
     }
@@ -124,6 +125,10 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
       console.error("Erro ao salvar exercícios:", error);
     }
   };
+
+  if (isLoading) {
+    return (<LoadingScreen></LoadingScreen>)
+  }
 
   return (
     <View style={styles.container}>

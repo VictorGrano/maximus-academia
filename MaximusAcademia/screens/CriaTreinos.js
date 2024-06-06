@@ -8,8 +8,9 @@ import {
   FlatList,
   StyleSheet,
   Image,
+  Alert,
 } from "react-native";
-import { collection, query, getDocs, where } from "firebase/firestore";
+import { collection, query, getDocs, where, deleteDoc, doc, addDoc } from "firebase/firestore";
 import { db } from "../services/fireBaseConfig";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -18,11 +19,8 @@ const CriarTreinosScreen = ({ navigation }) => {
   const [usuarios, setUsuarios] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedUser, setSelectedUser] = useState(null);
-  const [treinosUsuarioSelecionado, setTreinosUsuarioSelecionado] = useState(
-    []
-  );
+  const [treinosUsuarioSelecionado, setTreinosUsuarioSelecionado] = useState([]);
   const [newTrainingName, setNewTrainingName] = useState("");
-  const [uid, setUid] = useState("");
 
   useEffect(() => {
     fetchUsuarios();
@@ -46,15 +44,25 @@ const CriarTreinosScreen = ({ navigation }) => {
     }
   };
 
-  const adicionarTreino = () => {
+  const adicionarTreino = async () => {
     if (selectedUser && newTrainingName.trim() !== "") {
       const novoTreino = {
-        id: Date.now().toString(),
+        uid: selectedUser.uid,
         nomeTreino: newTrainingName.trim(),
         exercicios: [],
       };
-      setTreinosUsuarioSelecionado([...treinosUsuarioSelecionado, novoTreino]);
-      setNewTrainingName("");
+
+      try {
+        await addDoc(collection(db, "treinos"), novoTreino);
+        setTreinosUsuarioSelecionado([...treinosUsuarioSelecionado, novoTreino]);
+        setNewTrainingName("");
+        Alert.alert("Sucesso", "Treino adicionado com sucesso.");
+      } catch (error) {
+        console.error("Erro ao adicionar treino:", error);
+        Alert.alert("Erro", "Não foi possível adicionar o treino.");
+      }
+    } else {
+      Alert.alert("Erro", "O nome do treino não pode estar vazio.");
     }
   };
 
@@ -63,7 +71,7 @@ const CriarTreinosScreen = ({ navigation }) => {
       .then((idPersonal) => {
         navigation.navigate("Adicionar Exercicio", {
           uidUsuario: selectedUser.uid,
-          nomeTreino: training.nomeTreino, // Passando o nome do treino como parâmetro
+          nomeTreino: training.nomeTreino,
           idPersonal: idPersonal,
         });
       })
@@ -94,6 +102,19 @@ const CriarTreinosScreen = ({ navigation }) => {
   useEffect(() => {
     fetchTreinos();
   }, [selectedUser]);
+
+  const excluirTreino = async (treinoId) => {
+    try {
+      await deleteDoc(doc(db, "treinos", treinoId));
+      setTreinosUsuarioSelecionado((prevTreinos) =>
+        prevTreinos.filter((treino) => treino.id !== treinoId)
+      );
+      Alert.alert("Sucesso", "Treino excluído com sucesso.");
+    } catch (error) {
+      console.error("Erro ao excluir treino:", error);
+      Alert.alert("Erro", "Não foi possível excluir o treino.");
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -183,7 +204,13 @@ const CriarTreinosScreen = ({ navigation }) => {
                   style={[styles.button, styles.addExerciseButton]}
                   onPress={() => navigateToAddExercises(treino)}
                 >
-                  <Text style={styles.text}>Adicionar Exercícios</Text>
+                  <Text style={styles.text}>Editar Exercícios</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.button, styles.deleteButton]}
+                  onPress={() => excluirTreino(treino.id)}
+                >
+                  <Text style={styles.text}>Excluir Treino</Text>
                 </TouchableOpacity>
               </View>
             ))}
@@ -253,8 +280,8 @@ const styles = StyleSheet.create({
   addTreinoButton: {
     backgroundColor: "#2ecc71",
   },
-  buttonsContainer: {
-    flexDirection: "row",
+  deleteButton: {
+    backgroundColor: "#e74c3c",
   },
   treinosContainer: {
     flex: 1,
