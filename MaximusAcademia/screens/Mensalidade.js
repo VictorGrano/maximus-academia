@@ -178,9 +178,14 @@ const MensalidadeScreen = () => {
     }
   }
 
+  if (isLoading) {
+    return (
+      <LoadingScreen></LoadingScreen>
+    )
+  }
+
   return (
     <View style={styles.container}>
-      {isLoading && <LoadingScreen/>}
       <Text style={styles.title}>Minha Mensalidade</Text>
       {mensalidades.map((mensalidade, index) => (
         <View key={index} style={styles.dataContainer}>

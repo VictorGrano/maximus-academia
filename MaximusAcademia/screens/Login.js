@@ -88,9 +88,14 @@ const LoginScreen = () => {
     }
   };
 
+  if (isLoading) {
+    return (
+      <LoadingScreen></LoadingScreen>
+    )
+  }
+  
   return (
     <View style={styles.container}>
-      {isLoading && <LoadingScreen/>}
       <Text style={styles.heading}>Bem-vindo! Faça o login abaixo.</Text>
       <View style={styles.formGroup}>
         <TextInput

@@ -23,6 +23,7 @@ import {
   addDoc,
 } from "firebase/firestore";
 import { db } from "../services/fireBaseConfig"; // Importe sua configuração do Firebase aqui
+import LoadingScreen from './Loading';
 
 const GerenciarMensalidadesScreen = () => {
   const [mensalidades, setMensalidades] = useState([]);
@@ -33,6 +34,7 @@ const GerenciarMensalidadesScreen = () => {
   const [selectedMensalidade, setSelectedMensalidade] = useState(null);
   const [planos, setPlanos] = useState([]);
   const [usuariosSemMensalidades, setUsuariosSemMensalidades] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     fetchMensalidades();
@@ -47,6 +49,7 @@ const GerenciarMensalidadesScreen = () => {
 
   const fetchMensalidades = async () => {
     try {
+      setIsLoading(true);
       const mensalidadesQ = query(collection(db, "mensalidades"));
       const mensalidadesSnapshot = await getDocs(mensalidadesQ);
       const mensalidadesData = await Promise.all(
@@ -57,6 +60,7 @@ const GerenciarMensalidadesScreen = () => {
         })
       );
       setMensalidades(mensalidadesData);
+      setIsLoading(false);
     } catch (error) {
       console.error("Erro ao obter mensalidades:", error);
     }
@@ -64,6 +68,7 @@ const GerenciarMensalidadesScreen = () => {
 
   const fetchPlanos = async () => {
     try {
+      setIsLoading(true);
       const planosQ = query(collection(db, "planos"));
       const planosSnapshot = await getDocs(planosQ);
       const planosData = planosSnapshot.docs.map((doc) => ({
@@ -71,6 +76,7 @@ const GerenciarMensalidadesScreen = () => {
         ...doc.data(),
       }));
       setPlanos(planosData);
+      setIsLoading(false);
     } catch (error) {
       console.error("Erro ao obter planos:", error);
     }
@@ -138,6 +144,7 @@ const GerenciarMensalidadesScreen = () => {
 
   const definirComoPago = async (id) => {
     try {
+      setIsLoading(true);
       const mensalidadeRef = doc(db, "mensalidades", id);
       const mensalidadeSnapshot = await getDoc(mensalidadeRef);
       if (mensalidadeSnapshot.exists()) {
@@ -163,6 +170,7 @@ const GerenciarMensalidadesScreen = () => {
             prazoLimite: prazoLimite,
           });
           fetchMensalidades();
+          setIsLoading(false);
         } else {
           console.error("Dados da mensalidade incompletos:", mensalidadeData);
         }

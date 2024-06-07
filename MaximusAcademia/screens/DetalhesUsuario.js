@@ -2,20 +2,24 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, FlatList, Image } from 'react-native';
 import { collection, query, where, getDocs, doc, deleteDoc } from 'firebase/firestore';
 import { db } from '../services/fireBaseConfig';
+import LoadingScreen from './Loading';
 
 const DetalhesUsuarioScreen = ({ route, navigation }) => {
   const { uid } = route.params;
   const [usuario, setUsuario] = useState(null);
   const [treinos, setTreinos] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   const fetchData = async () => {
     try {
+      setIsLoading(true);
       const q = query(collection(db, 'usuarios'), where('uid', '==', uid));
       const qSnapshot = await getDocs(q);
       qSnapshot.forEach((doc) => {
         const userData = doc.data();
         setUsuario(userData);
         loadTreinos(userData.uid);
+        setIsLoading(false);
       });
     } catch (error) {
       console.error('Erro ao buscar dados do usuário:', error);
@@ -32,6 +36,7 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
 
   const loadTreinos = async (uid) => {
     try {
+      setIsLoading(true)
       const q = query(collection(db, 'treinos'), where('uid', '==', uid));
       const querySnapshot = await getDocs(q);
 
@@ -47,6 +52,7 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
       treinosArray.sort((a, b) => a.nomeTreino.localeCompare(b.nomeTreino));
 
       setTreinos(treinosArray);
+      setIsLoading(false);
     } catch (error) {
       console.error('Erro ao carregar treinos:', error);
     }
@@ -54,14 +60,21 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
 
   const handleDeleteTreino = async (treinoId) => {
     try {
+      setIsLoading(true);
       const treinoDocRef = doc(db, 'treinos', treinoId);
       await deleteDoc(treinoDocRef);
-      // Recarregar os treinos após a exclusão
       loadTreinos(usuario.uid);
+      setIsLoading(false);
     } catch (error) {
       console.error('Erro ao excluir treino:', error);
     }
   };
+
+  if (isLoading) {
+    return (
+      <LoadingScreen></LoadingScreen>
+    )
+  }
 
   return (
     <View style={styles.container}>

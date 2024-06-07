@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, FlatList, StyleSheet, Image } from 'react-native';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../services/fireBaseConfig'; // Certifique-se de importar o arquivo de configuração do Firebase
+import LoadingScreen from './Loading';
 
 const ExerciseSearchScreen = () => {
     const [exercises, setExercises] = useState([]);
     const [filteredExercises, setFilteredExercises] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
         getExercises();
@@ -14,11 +16,13 @@ const ExerciseSearchScreen = () => {
 
     const getExercises = async () => {
         try {
+            setIsLoading(true);
             const exerciciosRef = collection(db, 'exercicios');
             const exerciciosSnapshot = await getDocs(exerciciosRef);
             const exerciciosData = exerciciosSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             setExercises(exerciciosData);
             setFilteredExercises(exerciciosData);
+            setIsLoading(false);
         } catch (error) {
             console.error('Erro ao obter exercícios:', error);
         }
@@ -40,6 +44,11 @@ const ExerciseSearchScreen = () => {
         </View>
     );
 
+    if (isLoading) {
+        return (
+            <LoadingScreen></LoadingScreen>
+        )
+    }
     return (
         <View style={styles.container}>
             <TextInput

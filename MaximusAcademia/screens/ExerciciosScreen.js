@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { db, auth } from '../services/fireBaseConfig';
 import { collection, query, where, getDocs, updateDoc, doc, addDoc, deleteDoc } from 'firebase/firestore';
+import LoadingScreen from './Loading';
 
 const ExercicioScreen = ({ route, navigation }) => {
   const { uid, nomeTreino } = route.params;
@@ -11,6 +12,7 @@ const ExercicioScreen = ({ route, navigation }) => {
   const [novoNomeTreino, setNovoNomeTreino] = useState(nomeTreino);
   const [isPersonal, setIsPersonal] = useState(false);
   const [treinoId, setTreinoId] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const checkUserIsPersonal = async () => {
@@ -45,7 +47,8 @@ const ExercicioScreen = ({ route, navigation }) => {
 
   const loadExercicios = async () => {
     try {
-      const treinoQuery = query(
+      setIsLoading(true);
+        const treinoQuery = query(
         collection(db, 'treinos'),
         where('uid', '==', uid),
         where('nomeTreino', '==', nomeTreino)
@@ -78,6 +81,7 @@ const ExercicioScreen = ({ route, navigation }) => {
         exerciciosArray.push(exercicioData);
       });
       setExercicios(exerciciosArray);
+      setIsLoading(false);
     } catch (error) {
       console.error('Erro ao carregar exercícios:', error);
     }
@@ -113,6 +117,7 @@ const ExercicioScreen = ({ route, navigation }) => {
 
   const handleExcluirExercicio = async (exercicioId) => {
     try {
+      setIsLoading(true);
       const treinoQuery = query(
         collection(db, 'treinos'),
         where('uid', '==', uid),
@@ -132,6 +137,7 @@ const ExercicioScreen = ({ route, navigation }) => {
 
       const updatedExercicios = exercicios.filter(exercicio => exercicio.id !== exercicioId);
       setExercicios(updatedExercicios);
+      setIsLoading(false);
     } catch (error) {
       console.error('Erro ao excluir exercício:', error);
     }
