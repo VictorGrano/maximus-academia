@@ -100,10 +100,17 @@ const SettingsScreen = ({ navigation }) => {
   const handleEditProfile = () => {
     navigation.navigate("Profile");
   };
+  const handleCompartilhar = () => {
+    navigation.navigate("Compartilhar");
+  };
+
+  if (isLoading) {
+    return (
+      <LoadingScreen></LoadingScreen>
+    )
+  }
 
   return (
-    <>
-      {isLoading && <LoadingScreen />}
       <View style={styles.container}>
         <TouchableOpacity onPress={handleEditProfile}>
           <View style={styles.userDataContainer}>
@@ -134,7 +141,6 @@ const SettingsScreen = ({ navigation }) => {
           </TouchableOpacity>
         </ScrollView>
       </View>
-    </>
   );
 };
 

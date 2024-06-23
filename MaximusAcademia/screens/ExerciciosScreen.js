@@ -59,6 +59,7 @@ const ExercicioScreen = ({ route, navigation }) => {
         index, // Adicionando o índice do exercício
       }));
       setExercicios(exerciciosArray);
+      setIsLoading(false);
     } catch (error) {
       console.error("Erro ao carregar exercícios:", error);
     }

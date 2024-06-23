@@ -133,10 +133,14 @@ const RegistroScreen = () => {
     }
   };
   
+  if (isLoading) {
+    return (
+      <LoadingScreen></LoadingScreen>
+    )
+  }
 
   return (
     <View style={styles.container}>
-      {isLoading && <LoadingScreen />}
       <Text style={styles.heading}>Registre-se</Text>
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
       <View style={styles.formGroup}>

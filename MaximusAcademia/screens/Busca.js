@@ -29,11 +29,13 @@ const ExerciseSearchScreen = () => {
     const getExercises = async () => {
         try {
             setIsLoading(true);
+            setIsLoading(true);
             const exerciciosRef = collection(db, 'exercicios');
             const exerciciosSnapshot = await getDocs(exerciciosRef);
             const exerciciosData = exerciciosSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             setExercises(exerciciosData);
             setFilteredExercises(exerciciosData);
+            setIsLoading(false);
             setIsLoading(false);
         } catch (error) {
             console.error('Erro ao obter exercícios:', error);

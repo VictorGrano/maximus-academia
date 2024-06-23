@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, FlatList, Image } from 'react-native';
 import { collection, query, where, getDocs, doc, deleteDoc } from 'firebase/firestore';
 import { db } from '../services/fireBaseConfig';
+import LoadingScreen from './Loading';
 
 const DetalhesUsuarioScreen = ({ route, navigation }) => {
   const { uid } = route.params;
@@ -9,6 +10,7 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
 
   const fetchData = async () => {
     try {
+      setIsLoading(true);
       const q = query(collection(db, 'usuarios'), where('uid', '==', uid));
       const qSnapshot = await getDocs(q);
       qSnapshot.forEach((doc) => {
