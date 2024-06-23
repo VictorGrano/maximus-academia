@@ -100,13 +100,13 @@ const MensalidadeScreen = () => {
         }
         if (isPeriodoPagamento(mensalidade.vencimento, mensalidade.prazoLimite)) {
           await updateDoc(doc(db, 'mensalidades', mensalidade.id), { status: 'Em Aberto' });
-          setIsLoading(false);
         } else if (mensalidade.status && mensalidade.status === 'Em Aberto' && new Date() > mensalidade.prazoLimite.toDate()) {
           await updateDoc(doc(db, 'mensalidades', mensalidade.id), { status: 'Não Pago' });
-          setIsLoading(false);
         }
       }
+      setIsLoading(false);
     } catch (error) {
+      setIsLoading(false);
       console.error('Erro ao atualizar status da mensalidade:', error);
     }
   }
@@ -127,13 +127,13 @@ const MensalidadeScreen = () => {
     setIsLoading(true);
     try {
       const result = await DocumentPicker.getDocumentAsync({ type: 'application/pdf' });
-      console.log(result);
-      const documentoURI = result.assets[0].uri;
-      console.log(documentoURI);
-      setDocumento(documentoURI);
-      setComprovante(true);
+      if (result.type === 'success') {
+        setDocumento(result.uri);
+        setComprovante(true);
+      }
       setIsLoading(false);
     } catch (error) {
+      setIsLoading(false);
       console.error('Erro ao selecionar o documento:', error);
     }
   };  
@@ -151,14 +151,14 @@ const MensalidadeScreen = () => {
         };
         await uploadBytes(storageRef, blob, metadata); // Upload do blob para o armazenamento
         const downloadURL = await getDownloadURL(storageRef);
-        await updateDoc(doc(db, 'mensalidades', mensalidades[0].id), { status: 'Aguardando Aprovação' });
-        await updateDoc(doc(db, 'mensalidades', mensalidades[0].id), { comprovante: downloadURL });
+        await updateDoc(doc(db, 'mensalidades', mensalidades[0].id), { status: 'Aguardando Aprovação', comprovante: downloadURL });
         setIsLoading(false);
       } else {
         setIsLoading(false);
         console.error('Documento não selecionado ou não há mensalidades disponíveis.');
       }
     } catch (error) {
+      setIsLoading(false);
       console.error('Erro ao enviar o pagamento:', error);
     }
   };
@@ -178,9 +178,12 @@ const MensalidadeScreen = () => {
     }
   }
 
+  if (isLoading) {
+    return <LoadingScreen/>;
+  }
+
   return (
     <View style={styles.container}>
-      {isLoading && <LoadingScreen/>}
       <Text style={styles.title}>Minha Mensalidade</Text>
       {mensalidades.map((mensalidade, index) => (
         <View key={index} style={styles.dataContainer}>

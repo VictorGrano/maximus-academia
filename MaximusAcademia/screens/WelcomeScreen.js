@@ -47,11 +47,11 @@ const WelcomeScreen = ({ navigation }) => {
 
   return (
     <ImageBackground
-      source={require('../imgs/imagem_entrada.jpg')} // Substitua pelo caminho para sua imagem de fundo
+      source={require('../assets/imagem_entrada.jpg')} // Substitua pelo caminho para sua imagem de fundo
       style={styles.background}
     >
       <View style={styles.container}>
-        <Text style={styles.title}>Bem-Vindo ao Nosso App de Academia</Text>
+        <Text style={styles.title}>STF Academia</Text>
         <Animated.View style={[styles.subtitleContainer, { opacity: opacityAnim }]}>
           <Text style={styles.subtitle}>{subtitleWords[currentSubtitleIndex]}</Text>
         </Animated.View>

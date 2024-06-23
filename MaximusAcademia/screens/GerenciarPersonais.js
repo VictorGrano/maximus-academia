@@ -114,6 +114,14 @@ const GerenciarPersonaisScreen = () => {
 
   const selectUser = async (uid, NomeCompleto) => {
     try {
+      // Verificar se o usuário já é um personal
+      const q = query(collection(db, "personal"), where("id_personal", "==", uid));
+      const querySnapshot = await getDocs(q);
+      if (!querySnapshot.empty) {
+        Alert.alert("Erro", "Este usuário já está registrado como personal.");
+        return;
+      }
+
       const novoPersonal = {
         NomePersonal: NomeCompleto,
         id_personal: uid,
@@ -127,6 +135,7 @@ const GerenciarPersonaisScreen = () => {
       );
     } catch (error) {
       console.error("Erro ao selecionar usuário:", error);
+      Alert.alert("Erro", "Erro ao adicionar o personal. Tente novamente mais tarde.");
     }
   };
 

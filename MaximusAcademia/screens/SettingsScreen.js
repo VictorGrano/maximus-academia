@@ -6,6 +6,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
+  Share,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { collection, query, where, getDocs } from "firebase/firestore";
@@ -72,6 +73,29 @@ const SettingsScreen = ({ navigation }) => {
     }
   };
 
+  const handleSobre = async () => {
+    navigation.navigate("Sobre");
+  };
+
+  const handleShare = async () => {
+    try {
+      const result = await Share.share({
+        message: "Confira este aplicativo incrível!",
+      });
+      if (result.action === Share.sharedAction) {
+        if (result.activityType) {
+          console.log("Compartilhado com sucesso");
+        } else {
+          console.log("Compartilhado com sucesso");
+        }
+      } else if (result.action === Share.dismissedAction) {
+        console.log("Compartilhamento cancelado");
+      }
+    } catch (error) {
+      console.error("Erro ao compartilhar:", error.message);
+    }
+  };
+
   // Função para navegar para a tela de edição do perfil
   const handleEditProfile = () => {
     navigation.navigate("Profile");
@@ -86,11 +110,7 @@ const SettingsScreen = ({ navigation }) => {
             {imagem ? (
               <Image source={{ uri: imagem }} style={styles.userImage} />
             ) : (
-              <Ionicons
-                name="person-circle-outline"
-                size={140}
-                color="white"
-              />
+              <Ionicons name="person-circle-outline" size={140} color="white" />
             )}
             <Text style={styles.userName}>{name}</Text>
             <Text style={styles.userEmail}>{email}</Text>
@@ -99,20 +119,14 @@ const SettingsScreen = ({ navigation }) => {
           </View>
         </TouchableOpacity>
         <ScrollView style={styles.settingsContainer}>
-          <TouchableOpacity style={styles.settingItem}>
+          <TouchableOpacity onPress={handleSobre} style={styles.settingItem}>
             <Text style={styles.settingText}>Sobre</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.settingItem}>
-            <Text style={styles.settingText}>Feedback</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.settingItem}>
+          <TouchableOpacity onPress={handleShare} style={styles.settingItem}>
             <Text style={styles.settingText}>Compartilhar</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.settingItem}>
             <Text style={styles.settingText}>Ajuda e Suporte</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.settingItem}>
-            <Text style={styles.settingText}>Desativar Conta</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={handleLogout} style={styles.logout}>
             <Text style={styles.logoutText}>Logout</Text>

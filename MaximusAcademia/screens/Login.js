@@ -27,12 +27,12 @@ const LoginScreen = () => {
             const qadmin = query(collection(db, 'admins'), where('uid_admin', '==', uid));
             const querySnapshot = await getDocs(q);
             const adminSnapshot = await getDocs(qadmin);
-            if ((querySnapshot.docs.length > 0) && (adminSnapshot.docs.length > 0)) {
+            if (adminSnapshot.docs.length > 0) {
               await AsyncStorage.setItem('userToken', userCredential.user.uid);
               await AsyncStorage.setItem('userType', 'admin');
               setIsLoading(false);
               navigation.replace('UserScreen', { tipoUsuario: 'admin' });
-            } else if ((querySnapshot.docs.length > 0) && (adminSnapshot.docs.length = 0)) {
+            } else if (querySnapshot.docs.length > 0) {
               await AsyncStorage.setItem('userToken', userCredential.user.uid);
               await AsyncStorage.setItem('userType', 'personal');
               setIsLoading(false);
@@ -87,10 +87,12 @@ const LoginScreen = () => {
       }
     }
   };
-
+  
+  if (isLoading) {
+    return <LoadingScreen/>;
+  }
   return (
     <View style={styles.container}>
-      {isLoading && <LoadingScreen/>}
       <Text style={styles.heading}>Bem-vindo! Faça o login abaixo.</Text>
       <View style={styles.formGroup}>
         <TextInput

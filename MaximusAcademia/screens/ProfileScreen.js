@@ -140,9 +140,11 @@ const ProfileScreen = ({ navigation }) => {
     setTelefone(formatted);
   };
 
+  if (isLoading) {
+    return <LoadingScreen/>;
+  }
   return (
     <View style={styles.container}>
-      {isLoading && <LoadingScreen />}
       <View style={styles.header}>
         <Text style={styles.title}>Editar Perfil</Text>
         <Ionicons name="create-outline" style={styles.icon} size={24} />

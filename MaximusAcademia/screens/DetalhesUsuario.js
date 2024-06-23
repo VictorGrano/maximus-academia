@@ -6,7 +6,6 @@ import { db } from '../services/fireBaseConfig';
 const DetalhesUsuarioScreen = ({ route, navigation }) => {
   const { uid } = route.params;
   const [usuario, setUsuario] = useState(null);
-  const [treinos, setTreinos] = useState([]);
 
   const fetchData = async () => {
     try {
@@ -15,7 +14,6 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
       qSnapshot.forEach((doc) => {
         const userData = doc.data();
         setUsuario(userData);
-        loadTreinos(userData.uid);
       });
     } catch (error) {
       console.error('Erro ao buscar dados do usuário:', error);
@@ -26,42 +24,8 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
     const unsubscribe = navigation.addListener('focus', () => {
       fetchData();
     });
-
     return unsubscribe;
   }, [navigation, uid]);
-
-  const loadTreinos = async (uid) => {
-    try {
-      const q = query(collection(db, 'treinos'), where('uid', '==', uid));
-      const querySnapshot = await getDocs(q);
-
-      const treinosArray = [];
-      querySnapshot.forEach((doc) => {
-        const treinoData = {
-          id: doc.id,
-          nomeTreino: doc.data().nomeTreino,
-        };
-        treinosArray.push(treinoData);
-      });
-
-      treinosArray.sort((a, b) => a.nomeTreino.localeCompare(b.nomeTreino));
-
-      setTreinos(treinosArray);
-    } catch (error) {
-      console.error('Erro ao carregar treinos:', error);
-    }
-  };
-
-  const handleDeleteTreino = async (treinoId) => {
-    try {
-      const treinoDocRef = doc(db, 'treinos', treinoId);
-      await deleteDoc(treinoDocRef);
-      // Recarregar os treinos após a exclusão
-      loadTreinos(usuario.uid);
-    } catch (error) {
-      console.error('Erro ao excluir treino:', error);
-    }
-  };
 
   return (
     <View style={styles.container}>
@@ -81,28 +45,6 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
           <ActivityIndicator size="large" color="purple" style={styles.loading} />
         )}
       </View>
-      <Text style={styles.sectionTitle}>Treinos</Text>
-      <FlatList
-        data={treinos}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate('Exercicios', {
-                uid: uid,
-                nomeTreino: item.nomeTreino,
-              })
-            }
-          >
-            <View style={styles.treinoCard}>
-              <Text style={styles.treinoTitle}>{item.nomeTreino}</Text>
-              <TouchableOpacity onPress={() => handleDeleteTreino(item.id)} style={styles.deleteButton}>
-                <Text style={styles.deleteButtonText}>Excluir</Text>
-              </TouchableOpacity>
-            </View>
-          </TouchableOpacity>
-        )}
-      />
     </View>
   );
 };
