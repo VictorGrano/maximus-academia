@@ -1,14 +1,15 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { ScrollView, Text, StyleSheet, Image, View } from 'react-native';
 
 const SobreScreen = () => {
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <Text style={styles.title}>Sobre a Aplicação</Text>
       <Image
-        source={{ uri: 'https://example.com/logo.png' }} // Substitua pela URL do logotipo da sua aplicação
+        source={require("../assets/icon.png")} // Substitua pela URL do logotipo da sua aplicação
         style={styles.logo}
       />
+      <View style={styles.textContainer}>
       <Text style={styles.text}>
         Bem-vindo à nossa aplicação! Esta plataforma foi desenvolvida para proporcionar uma interação eficiente entre usuários e oferecer uma série de funcionalidades úteis para gerenciar suas atividades e necessidades.
       </Text>
@@ -33,7 +34,8 @@ const SobreScreen = () => {
         {'\n'}Email: victordgrano@gmail.com
         {'\n'}Telefone: (17) 99671-5613
       </Text>
-    </View>
+      </View>
+    </ScrollView>
   );
 };
 
@@ -56,6 +58,9 @@ const styles = StyleSheet.create({
     color: '#2ecc71',
     marginBottom: 10,
   },
+  textContainer: {
+  marginBottom: 50,
+  },
   text: {
     color: 'white',
     fontSize: 16,
@@ -63,8 +68,8 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   logo: {
-    width: 100,
-    height: 100,
+    width: 250,
+    height: 250,
     alignSelf: 'center',
     marginBottom: 20,
   },
