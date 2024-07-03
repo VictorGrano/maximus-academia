@@ -18,6 +18,7 @@ import {
 } from "firebase/firestore";
 import { format } from "date-fns";
 import { Ionicons } from "@expo/vector-icons";
+import LoadingScreen from "./Loading";
 
 const PersonalDashboard = ({ navigation }) => {
   const [phraseOfDay, setPhraseOfDay] = useState("");
@@ -27,11 +28,12 @@ const PersonalDashboard = ({ navigation }) => {
   const [editingNoticeId, setEditingNoticeId] = useState(null);
   const [editingNoticeText, setEditingNoticeText] = useState("");
   const [isAddingNotice, setIsAddingNotice] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Fetch phrase of the day
+        setIsLoading(true);
         const phraseDoc = await getDoc(doc(db, "dashboardData", "phraseOfDay"));
         if (phraseDoc.exists()) {
           setPhraseOfDay(phraseDoc.data().text);
@@ -44,6 +46,7 @@ const PersonalDashboard = ({ navigation }) => {
           noticesList.push({ id: doc.id, ...doc.data() });
         });
         setNotices(noticesList);
+        setIsLoading(false);
       } catch (error) {
         console.error("Error fetching data: ", error);
       }
@@ -108,6 +111,11 @@ const PersonalDashboard = ({ navigation }) => {
     }
   };
 
+  if(isLoading) {
+    return (
+      <LoadingScreen/>
+    );
+  }
   return (
     <View style={styles.container}>
       <View style={styles.card}>

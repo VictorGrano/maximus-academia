@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Button, StyleSheet } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { CountdownCircleTimer } from 'react-native-countdown-circle-timer';
 
 const TimerScreen = () => {
@@ -7,7 +7,7 @@ const TimerScreen = () => {
   const [isTimerMode, setIsTimerMode] = useState(false);
   const [timerMinutes, setTimerMinutes] = useState(0);
   const [timerSeconds, setTimerSeconds] = useState(0);
-  const countdownRef = useRef(null);
+  const [key, setKey] = useState(0); // Add key state to force rerender
 
   useEffect(() => {
     let interval = null;
@@ -32,7 +32,7 @@ const TimerScreen = () => {
 
   const handleRestart = () => {
     setIsPlaying(false);
-    countdownRef.current && countdownRef.current.restart();
+    setKey(prevKey => prevKey + 1); // Change the key to restart the timer
     setTimerMinutes(0);
     setTimerSeconds(0);
   };
@@ -63,15 +63,14 @@ const TimerScreen = () => {
     <View style={styles.container}>
       {isTimerMode ? (
         <CountdownCircleTimer
+          key={key} // Use key to force re-render
           isPlaying={isPlaying}
           duration={timerMinutes * 60 + timerSeconds}
           size={200}
           colors={['#2DCC70']}
           onComplete={() => setIsPlaying(false)}
-          key={`${timerMinutes}:${timerSeconds}`}
-          ref={countdownRef}
         >
-          {({ remainingTime, animatedColor }) => (
+          {({ remainingTime }) => (
             <View style={styles.timerContainer}>
               <Text style={styles.timer}>
                 {formatTime(Math.floor(remainingTime / 60))}:
@@ -142,6 +141,7 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 5,
     textAlign: 'center',
+    marginTop: 30,
   },
   inputSeparator: {
     color: 'white',

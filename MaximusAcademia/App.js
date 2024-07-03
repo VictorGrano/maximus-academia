@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
-import { View } from "react-native";
+import React, { useState, useEffect, useRef } from "react";
+import { View, Animated } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
-import { createStackNavigator } from "@react-navigation/stack";
+import { createStackNavigator, CardStyleInterpolators } from "@react-navigation/stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Ionicons } from "@expo/vector-icons"; // Importe os ícones do pacote que você está usando
+import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import WelcomeScreen from "./screens/WelcomeScreen";
 import LoginScreen from "./screens/Login";
@@ -32,17 +32,66 @@ import EditarPredefinidosScreen from "./screens/EditarPredefinidosScreen";
 import EditarExerciciosPredefinidosScreen from "./screens/EditarExerciciosPredefinidosScreen";
 import LoadingScreen from "./screens/Loading";
 
+// Componente de ícone animado
+const AnimatedTabBarIcon = ({ name, color, size, focused, activeColor, inactiveColor }) => {
+  const scaleValue = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    Animated.spring(scaleValue, {
+      toValue: focused ? 1.2 : 1,
+      friction: 3,
+      useNativeDriver: true,
+    }).start();
+  }, [focused]);
+
+  return (
+    <Animated.View style={{ transform: [{ scale: scaleValue }] }}>
+      <Ionicons name={name} color={focused ? activeColor : inactiveColor} size={size} />
+    </Animated.View>
+  );
+};
+
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
 function MyTabs({ tipoUsuario }) {
   return (
     <Tab.Navigator
-      screenOptions={{
-        tabBarStyle: { backgroundColor: "black", borderTopWidth: 0, elevation: 0 }, // Remove o traço branco e define a cor preta para a barra de navegação
-        tabBarLabelStyle: { color: "#FFFFFF" }, // Define a cor do texto da barra de navegação
-        tabBarItemStyle: { paddingVertical: 5 }, // Ajusta o tamanho dos botões da barra de navegação
-      }}
+      screenOptions={({ route }) => ({
+        tabBarStyle: { backgroundColor: "black", borderTopWidth: 0, elevation: 0 },
+        tabBarLabelStyle: { color: "#FFFFFF" },
+        tabBarItemStyle: { paddingVertical: 5 },
+        tabBarIcon: ({ focused, color, size }) => {
+          let iconName;
+          if (route.name === "Home") {
+            iconName = "home";
+          } else if (route.name === "Treinos") {
+            iconName = "barbell";
+          } else if (route.name === "Mensalidades") {
+            iconName = "cash";
+          } else if (route.name === "Gerenciar Academia") {
+            iconName = "people-circle";
+          } else if (route.name === "Gerenciar Usuários") {
+            iconName = "people";
+          } else if (route.name === "Configurações") {
+            iconName = "settings";
+          }
+          return (
+            <AnimatedTabBarIcon
+              name={iconName}
+              color={color}
+              size={size}
+              focused={focused}
+              activeColor="#2DCC70" // Cor ativa
+              inactiveColor="gray" // Cor inativa
+            />
+          );
+        },
+        tabBarOptions: {
+          activeTintColor: "#2DCC70",
+          inactiveTintColor: "gray",
+        },
+      })}
     >
       <Tab.Screen
         name="Home"
@@ -52,9 +101,6 @@ function MyTabs({ tipoUsuario }) {
             : UserScreen
         }
         options={{
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" color={"#2DCC70"} size={size} />
-          ),
           headerShown: false,
         }}
       />
@@ -62,9 +108,6 @@ function MyTabs({ tipoUsuario }) {
         name="Treinos"
         component={TreinosScreen}
         options={{
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="barbell" color={"#2DCC70"} size={size} />
-          ),
           headerShown: false,
         }}
       />
@@ -73,9 +116,6 @@ function MyTabs({ tipoUsuario }) {
           name="Mensalidades"
           component={MensalidadeScreen}
           options={{
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="cash" color={"#2DCC70"} size={size} />
-            ),
             headerShown: false,
           }}
         />
@@ -85,9 +125,6 @@ function MyTabs({ tipoUsuario }) {
           name="Gerenciar Academia"
           component={GerenciarAcademiaScreen}
           options={{
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="people-circle" color={"#2DCC70"} size={size} />
-            ),
             headerShown: false,
           }}
         />
@@ -97,9 +134,6 @@ function MyTabs({ tipoUsuario }) {
           name="Gerenciar Usuários"
           component={GerenciarUsuariosScreen}
           options={{
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="people" color={"#2DCC70"} size={size} />
-            ),
             headerShown: false,
           }}
         />
@@ -108,9 +142,6 @@ function MyTabs({ tipoUsuario }) {
         name="Configurações"
         component={SettingsScreen}
         options={{
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="settings" color={"#2DCC70"} size={size} />
-          ),
           headerShown: false,
         }}
       />
@@ -143,7 +174,7 @@ const App = () => {
   }, []);
 
   if (isLoading) {
-    return <LoadingScreen/>;
+    return <LoadingScreen />;
   }
 
   return (
@@ -152,14 +183,15 @@ const App = () => {
         initialRouteName={userToken ? "UserScreen" : "Welcome"}
         screenOptions={{
           headerStyle: {
-            backgroundColor: "#333333", // Cor de fundo do cabeçalho
-            shadowColor: "transparent", // Remove o traço branco em cima
+            backgroundColor: "#333333",
+            shadowColor: "transparent",
           },
           headerTitleStyle: {
-            color: "white", // Cor do texto do cabeçalho
+            color: "white",
           },
-          headerTintColor: "white", // Cor da seta de voltar
-          headerTitleAlign: "center", // Alinhamento do texto do cabeçalho
+          headerTintColor: "white",
+          headerTitleAlign: "center",
+          cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
         }}
       >
         <Stack.Screen

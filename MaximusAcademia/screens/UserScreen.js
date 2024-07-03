@@ -1,17 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { db } from '../services/fireBaseConfig'; // ajuste conforme necessário
-import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
+import React, { useState, useEffect } from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { db } from "../services/fireBaseConfig"; // ajuste conforme necessário
+import { collection, doc, getDoc, getDocs } from "firebase/firestore";
+import LoadingScreen from "./Loading";
 
 const UserScreen = ({ navigation }) => {
-  const [phraseOfDay, setPhraseOfDay] = useState('');
+  const [phraseOfDay, setPhraseOfDay] = useState("");
   const [notices, setNotices] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Fetch phrase of the day
-        const phraseDoc = await getDoc(doc(db, 'dashboardData', 'phraseOfDay'));
+        setIsLoading(true);
+        const phraseDoc = await getDoc(doc(db, "dashboardData", "phraseOfDay"));
         if (phraseDoc.exists()) {
           setPhraseOfDay(phraseDoc.data().text);
           console.log("Frase do dia:", phraseDoc.data().text);
@@ -20,13 +22,13 @@ const UserScreen = ({ navigation }) => {
         }
 
         // Fetch notices
-        const noticesCollection = await getDocs(collection(db, 'notices'));
+        const noticesCollection = await getDocs(collection(db, "notices"));
         const noticesList = [];
         noticesCollection.forEach((doc) => {
           noticesList.push({ id: doc.id, ...doc.data() });
         });
         setNotices(noticesList);
-        console.log("Avisos:", noticesList);
+        setIsLoading(false);
       } catch (error) {
         console.error("Error fetching data: ", error);
       }
@@ -34,6 +36,10 @@ const UserScreen = ({ navigation }) => {
 
     fetchData();
   }, []);
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
 
   return (
     <View style={styles.container}>
@@ -49,8 +55,8 @@ const UserScreen = ({ navigation }) => {
         ) : (
           notices.map((notice) => (
             <View key={notice.id} style={styles.noticeContainer}>
-                <Text style={styles.dateText}>{notice.date}</Text>
-                <Text style={styles.text}>{notice.text}</Text>
+              <Text style={styles.dateText}>{notice.date}</Text>
+              <Text style={styles.text}>{notice.text}</Text>
             </View>
           ))
         )}
@@ -69,42 +75,42 @@ const UserScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#222222',
+    backgroundColor: "#222222",
     padding: 20,
-    alignItems: 'center',
+    alignItems: "center",
   },
   card: {
     marginBottom: 20,
-    backgroundColor: '#333333',
+    backgroundColor: "#333333",
     borderRadius: 10,
     padding: 15,
-    width: '100%',
+    width: "100%",
   },
   heading: {
     fontSize: 20,
-    fontWeight: 'bold',
-    color: 'white',
+    fontWeight: "bold",
+    color: "white",
     marginBottom: 10,
   },
   text: {
     fontSize: 16,
-    color: 'white',
+    color: "white",
   },
   dateText: {
     fontSize: 12,
-    color: 'grey',
+    color: "grey",
   },
   button: {
-    backgroundColor: '#2DCC70',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
+    backgroundColor: "#2DCC70",
+    alignItems: "center",
+    justifyContent: "center",
+    width: "100%",
     height: 50,
     borderRadius: 10,
     marginBottom: 20,
   },
   buttonText: {
-    color: 'white',
+    color: "white",
     fontSize: 16,
   },
   noticeContainer: {

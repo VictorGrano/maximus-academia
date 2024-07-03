@@ -76,9 +76,8 @@ const ProfileScreen = ({ navigation }) => {
         const storageRef = ref(storage, `fotos_perfil/${auth.currentUser.uid}`);
         await uploadBytes(storageRef, blob);
 
-        // Aguarda a obtenção da URL de download antes de atualizar o estado
         const downloadURL = await getDownloadURL(storageRef);
-        setImageUrl(downloadURL); // Atualiza a URL da imagem
+        setImageUrl(downloadURL);
       }
       if (docId) {
         const userRef = doc(db, "usuarios", docId);
@@ -92,7 +91,7 @@ const ProfileScreen = ({ navigation }) => {
             Email: email !== userData.Email ? email : userData.Email,
             Telefone:
               telefone !== userData.Telefone ? telefone : userData.Telefone,
-            imagem_perfil: localImage || userData.imagem_perfil, // Atualiza o campo 'imagem_perfil' com a nova URL da imagem ou mantém a URL anterior se não houver alteração
+            imagem_perfil: localImage || userData.imagem_perfil,
           };
 
           await updateDoc(userRef, updatedData);
@@ -141,8 +140,9 @@ const ProfileScreen = ({ navigation }) => {
   };
 
   if (isLoading) {
-    return <LoadingScreen/>;
+    return <LoadingScreen />;
   }
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -159,6 +159,12 @@ const ProfileScreen = ({ navigation }) => {
           ) : (
             <Ionicons name="camera-outline" size={24} color="#9b9b9b" />
           )}
+          <Ionicons
+            name="pencil"
+            size={24}
+            color="#2DCC70"
+            style={styles.editIcon}
+          />
         </View>
       </TouchableOpacity>
       <TextInput
@@ -223,11 +229,20 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
+    position: "relative",
   },
   image: {
     width: 120,
     height: 120,
     borderRadius: 60,
+  },
+  editIcon: {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    backgroundColor: "white",
+    borderRadius: 12,
+    padding: 3,
   },
   input: {
     width: "100%",

@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Image,
   TouchableOpacity,
-  ScrollView,
 } from "react-native";
 import {
   collection,
@@ -103,7 +102,6 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
 
   useEffect(() => {
     getExercises();
-    checkExistingTraining();
   }, []);
 
   const getExercises = async () => {
@@ -115,8 +113,7 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
         id: doc.id,
         ...doc.data(),
       }));
-      setExercises(exerciciosData);
-      setFilteredExercises(exerciciosData);
+      await checkExistingTraining(exerciciosData);
       setIsLoading(false);
     } catch (error) {
       console.error("Erro ao obter exercícios:", error);
@@ -124,7 +121,7 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
     }
   };
 
-  const checkExistingTraining = async () => {
+  const checkExistingTraining = async (exerciciosData) => {
     try {
       const treinosRef = collection(db, "treinos");
       const treinoQuery = query(
@@ -157,18 +154,29 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
                 repeticoes: repeticoes || "",
                 series: series || "",
                 tempo: tempo || "",
-                modo: modo || "repeticoes", // Default mode to "repeticoes"
+                modo: modo || "repeticoes",
                 nomeExercicio: nomeExercicio || "",
               });
             });
           }
         });
 
-        const updatedExercises = exercises.map((exercise) => ({
+        const updatedExercises = exerciciosData.map((exercise) => ({
           ...exercise,
           ...selectedExercisesMap.get(exercise.id),
         }));
+
+        const sortedExercises = [
+          ...updatedExercises.filter((exercise) => exercise.isSelected),
+          ...updatedExercises.filter((exercise) => !exercise.isSelected),
+        ];
+
+        setExercises(sortedExercises);
+        setFilteredExercises(sortedExercises);
         setSelectedExercises([...selectedExercisesMap.values()]);
+      } else {
+        setExercises(exerciciosData);
+        setFilteredExercises(exerciciosData);
       }
     } catch (error) {
       console.error("Erro ao verificar treinos existentes:", error);
@@ -212,7 +220,7 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
       );
       setSelectedExercises(updatedExercises);
     } else {
-      setSelectedExercises([...selectedExercises, { ...exercise, isSelected: true }]);
+      setSelectedExercises([...selectedExercises, { ...exercise, isSelected: true, modo: 'repeticoes' }]);
     }
   };
 
@@ -252,7 +260,7 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
             repeticoes: exercise.repeticoes || "",
             series: exercise.series || "",
             tempo: exercise.tempo || "",
-            modo: exercise.modo || "tempo",
+            modo: exercise.modo || "repeticoes",
             nomeExercicio: exercise.nomeExercicio || exercise.name || "",
           })),
         };
@@ -273,7 +281,6 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
           ? {
               ...ex,
               modo: ex.modo === "repeticoes" ? "tempo" : "repeticoes",
-              // Limpar valores de carga, séries, repetições e tempo ao alternar modo
               carga: "",
               series: "",
               repeticoes: "",
@@ -583,7 +590,7 @@ const styles = StyleSheet.create({
     color: "#fff",
   },
   toggleModeButton: {
-    backgroundColor: "#3498db",
+    backgroundColor: "#13753B",
     paddingVertical: 5,
     borderRadius: 5,
     marginBottom: 10,
