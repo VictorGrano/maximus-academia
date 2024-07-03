@@ -4,6 +4,7 @@ import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/aut
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { auth, db } from '../services/fireBaseConfig';
 import { collection, query, where, getDocs } from 'firebase/firestore';
+import LoadingScreen from './Loading';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const LoginScreen = () => {
@@ -11,8 +12,10 @@ const LoginScreen = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async () => {
+    setIsLoading(true)
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
@@ -23,30 +26,34 @@ const LoginScreen = () => {
             const q = query(collection(db, 'personal'), where('id_personal', '==', uid));
             const qadmin = query(collection(db, 'admins'), where('uid_admin', '==', uid));
             const querySnapshot = await getDocs(q);
-            const adminSnapshot = await getDocs(q);
-            if ((querySnapshot.docs.length > 0) && (adminSnapshot.docs.length > 0)) {
+            const adminSnapshot = await getDocs(qadmin);
+            if (adminSnapshot.docs.length > 0) {
               await AsyncStorage.setItem('userToken', userCredential.user.uid);
               await AsyncStorage.setItem('userType', 'admin');
+              setIsLoading(false);
               navigation.replace('UserScreen', { tipoUsuario: 'admin' });
-            } else if ((querySnapshot.docs.length > 0) && (adminSnapshot.docs.length = 0)) {
+            } else if (querySnapshot.docs.length > 0) {
               await AsyncStorage.setItem('userToken', userCredential.user.uid);
               await AsyncStorage.setItem('userType', 'personal');
+              setIsLoading(false);
               navigation.replace('UserScreen', { tipoUsuario: 'personal' });
             }
             else {
               await AsyncStorage.setItem('userToken', userCredential.user.uid);
               await AsyncStorage.setItem('userType', 'usuario');
+              setIsLoading(false);
               navigation.replace('UserScreen', { tipoUsuario: 'usuario' });
             }
           }}
         else {
-          // Exibe uma mensagem informando que o e-mail precisa ser verificado
-          Alert.alert(
+          setIsLoading(false)
+            Alert.alert(
             'E-mail não verificado',
             'Por favor, verifique seu e-mail antes de fazer login.'
           );
         }
     } catch (error) {
+      setIsLoading(false);
       setLoginError('Credenciais inválidas. Verifique seu e-mail e senha.');
     }
   };
@@ -57,12 +64,15 @@ const LoginScreen = () => {
 
   const handleEsqueceuSenha = async () => {
     try {
+      setIsLoading(true)
       await sendPasswordResetEmail(auth, email); // Envie o e-mail de recuperação
+      setIsLoading(false);
       Alert.alert(
         'E-mail de recuperação enviado',
         'Um e-mail de recuperação de senha foi enviado para o seu endereço de e-mail registrado.'
       );
     } catch (error) {
+      setIsLoading(false);
       if (error.code == 'auth/missing-email'){
         Alert.alert(
           'Erro ao enviar e-mail de recuperação',
@@ -77,7 +87,10 @@ const LoginScreen = () => {
       }
     }
   };
-
+  
+  if (isLoading) {
+    return <LoadingScreen/>;
+  }
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Bem-vindo! Faça o login abaixo.</Text>
@@ -86,6 +99,7 @@ const LoginScreen = () => {
           placeholder="E-mail"
           value={email}
           onChangeText={setEmail}
+          keyboardType="email-address"
           style={styles.input}
           placeholderTextColor="#9b9b9b" // Cor do texto do placeholder
         />
@@ -159,7 +173,7 @@ const styles = StyleSheet.create({
   },
   buttonLogin: {
     width: '100%',
-    backgroundColor: '#2ecc71', // Cor do botão de login alterada para verde
+    backgroundColor: '#2DCC70', // Cor do botão de login alterada para verde
     padding: 12,
     marginBottom: 16,
     borderRadius: 20, // Arredonda os cantos
@@ -172,7 +186,7 @@ const styles = StyleSheet.create({
   },
   buttonRegister: {
     width: '100%',
-    backgroundColor: '#2ecc71', // Cor do botão de registro alterada para verde
+    backgroundColor: '#2DCC70', // Cor do botão de registro alterada para verde
     padding: 12,
     borderRadius: 20, // Arredonda os cantos
     alignItems: 'center',
@@ -188,7 +202,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   forgotPasswordText:{
-    color: '#2ecc71',
+    color: '#2DCC70',
     textDecorationLine: 'underline',
   }
 });

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   View,
+  ScrollView,
   Text,
   TouchableOpacity,
   TextInput,
@@ -8,22 +9,32 @@ import {
   FlatList,
   StyleSheet,
   Image,
+  Alert,
 } from "react-native";
-import { collection, query, getDocs, where } from "firebase/firestore";
-import { db } from "../services/fireBaseConfig"; // Importe sua configuração do Firebase aqui
+import { collection, query, getDocs, where, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore";
+import { db } from "../services/fireBaseConfig";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Ionicons } from "@expo/vector-icons";
 
-const CriarTreinosScreen = () => {
+const CriarTreinosScreen = ({ navigation }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [usuarios, setUsuarios] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [treinosUsuarioSelecionado, setTreinosUsuarioSelecionado] = useState(
-    []
-  );
   const [selectedUser, setSelectedUser] = useState(null);
+  const [treinosUsuarioSelecionado, setTreinosUsuarioSelecionado] = useState([]);
+  const [newTrainingName, setNewTrainingName] = useState("");
+  const [editingTrainingId, setEditingTrainingId] = useState(null);
+  const [predefinidos, setPredefinidos] = useState([]);
+  const [selectingPredefined, setSelectingPredefined] = useState(false);
+  const [predefinidoModalVisible, setPredefinidoModalVisible] = useState(false);
 
   useEffect(() => {
     fetchUsuarios();
   }, [searchTerm]);
+
+  useEffect(() => {
+    fetchPredefinidos();
+  }, []);
 
   const fetchUsuarios = async () => {
     try {
@@ -34,21 +45,6 @@ const CriarTreinosScreen = () => {
         ...doc.data(),
       }));
 
-      const promises = usuariosData.map(async (usuario) => {
-        const treinosQ = query(
-          collection(db, "treinos"),
-          where("uid", "==", usuario.uid)
-        );
-        const treinosSnapshot = await getDocs(treinosQ);
-        const treinosData = treinosSnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
-        usuario.treinos = treinosData;
-      });
-
-      await Promise.all(promises);
-
       const filteredUsuarios = usuariosData.filter((usuario) =>
         usuario.NomeCompleto.toLowerCase().includes(searchTerm.toLowerCase())
       );
@@ -58,24 +54,182 @@ const CriarTreinosScreen = () => {
     }
   };
 
-  const adicionarTreino = () => {
-    if (selectedUser) {
-      const novoTreino = `Treino ${treinosUsuarioSelecionado.length + 1}`;
-      setTreinosUsuarioSelecionado([
-        ...treinosUsuarioSelecionado,
-        { id: Date.now(), nomeTreino: novoTreino },
-      ]);
+  const fetchPredefinidos = async () => {
+    try {
+      const predefinidosSnapshot = await getDocs(collection(db, "treinosPredefinidos"));
+      const predefinidosData = predefinidosSnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setPredefinidos(predefinidosData);
+    } catch (error) {
+      console.error("Erro ao obter treinos predefinidos:", error);
     }
   };
 
-  const removerTreino = (index) => {
-    const novosTreinos = [...treinosUsuarioSelecionado];
-    novosTreinos.splice(index, 1);
-    setTreinosUsuarioSelecionado(novosTreinos);
+  const adicionarTreino = async () => {
+    if (selectedUser && newTrainingName.trim() !== "") {
+      const novoTreino = {
+        uid: selectedUser.uid,
+        nomeTreino: newTrainingName.trim(),
+        exercicios: [],
+      };
+
+      try {
+        const docRef = await addDoc(collection(db, "treinos"), novoTreino);
+        setTreinosUsuarioSelecionado([
+          ...treinosUsuarioSelecionado,
+          { ...novoTreino, id: docRef.id },
+        ]);
+        setNewTrainingName("");
+        Alert.alert("Sucesso", "Treino adicionado com sucesso.");
+      } catch (error) {
+        console.error("Erro ao adicionar treino:", error);
+        Alert.alert("Erro", "Não foi possível adicionar o treino.");
+      }
+    } else {
+      Alert.alert("Erro", "O nome do treino não pode estar vazio.");
+    }
+  };
+
+  const adicionarTreinoPredefinido = async (treinoPredefinido) => {
+    if (selectedUser) {
+      const treinoComUsuario = {
+        ...treinoPredefinido,
+        uid: selectedUser.uid,
+      };
+      try {
+        const docRef = await addDoc(collection(db, "treinos"), treinoComUsuario);
+        setTreinosUsuarioSelecionado([
+          ...treinosUsuarioSelecionado,
+          { ...treinoComUsuario, id: docRef.id },
+        ]);
+        setPredefinidoModalVisible(false);
+        Alert.alert("Sucesso", "Treino predefinido adicionado com sucesso.");
+      } catch (error) {
+        console.error("Erro ao adicionar treino predefinido:", error);
+        Alert.alert("Erro", "Não foi possível adicionar o treino predefinido.");
+      }
+    } else {
+      Alert.alert("Erro", "Selecione um usuário primeiro.");
+    }
+  };
+
+  const navigateToAddExercises = (training) => {
+    AsyncStorage.getItem("userToken")
+      .then((idPersonal) => {
+        navigation.navigate("Adicionar Exercicio", {
+          uidUsuario: selectedUser.uid,
+          nomeTreino: training.nomeTreino,
+          idPersonal: idPersonal,
+        });
+      })
+      .catch((error) => {
+        console.error("Erro ao recuperar o ID do personal:", error);
+      });
+  };
+
+  const fetchTreinos = async () => {
+    try {
+      if (selectedUser) {
+        const treinosQ = query(
+          collection(db, "treinos"),
+          where("uid", "==", selectedUser.uid)
+        );
+        const treinosSnapshot = await getDocs(treinosQ);
+        const treinosData = treinosSnapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+        setTreinosUsuarioSelecionado(treinosData);
+      }
+    } catch (error) {
+      console.error("Erro ao obter treinos:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchTreinos();
+  }, [selectedUser]);
+
+  const excluirTreino = async (treinoId) => {
+    try {
+      await deleteDoc(doc(db, "treinos", treinoId));
+      setTreinosUsuarioSelecionado((prevTreinos) =>
+        prevTreinos.filter((treino) => treino.id !== treinoId)
+      );
+      Alert.alert("Sucesso", "Treino excluído com sucesso.");
+    } catch (error) {
+      console.error("Erro ao excluir treino:", error);
+      Alert.alert("Erro", "Não foi possível excluir o treino.");
+    }
+  };
+
+  const iniciarEdicaoNomeTreino = (treinoId) => {
+    setEditingTrainingId(treinoId);
+    const treino = treinosUsuarioSelecionado.find((treino) => treino.id === treinoId);
+    if (treino) {
+      setNewTrainingName(treino.nomeTreino);
+    }
+  };
+
+  const salvarNomeTreino = async (treinoId) => {
+    if (newTrainingName.trim() === "") {
+      Alert.alert("Erro", "O nome do treino não pode estar vazio.");
+      return;
+    }
+
+    try {
+      const treinoDocRef = doc(db, "treinos", treinoId);
+      await updateDoc(treinoDocRef, { nomeTreino: newTrainingName.trim() });
+      setTreinosUsuarioSelecionado((prevTreinos) =>
+        prevTreinos.map((treino) =>
+          treino.id === treinoId ? { ...treino, nomeTreino: newTrainingName.trim() } : treino
+        )
+      );
+      setEditingTrainingId(null);
+      setNewTrainingName("");
+      Alert.alert("Sucesso", "Nome do treino atualizado com sucesso.");
+    } catch (error) {
+      console.error("Erro ao atualizar nome do treino:", error);
+      Alert.alert("Erro", "Não foi possível atualizar o nome do treino.");
+    }
   };
 
   return (
     <View style={styles.container}>
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={predefinidoModalVisible}
+        onRequestClose={() => setPredefinidoModalVisible(false)}
+      >
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Selecione um Treino Predefinido</Text>
+            <FlatList
+              data={predefinidos}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.trainingItem}
+                  onPress={() => adicionarTreinoPredefinido(item)}
+                >
+                  <Text style={styles.trainingText}>{item.nomeTreino}</Text>
+                </TouchableOpacity>
+              )}
+              keyExtractor={(item) => item.id}
+              contentContainerStyle={styles.flatListContent}
+            />
+            <TouchableOpacity
+              style={styles.cancelButton}
+              onPress={() => setPredefinidoModalVisible(false)}
+            >
+              <Text style={styles.buttonText}>Cancelar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
       <Modal
         animationType="slide"
         transparent={true}
@@ -99,7 +253,6 @@ const CriarTreinosScreen = () => {
                   onPress={() => {
                     setSelectedUser(item);
                     setModalVisible(false);
-                    setTreinosUsuarioSelecionado(item.treinos || []);
                   }}
                 >
                   <View style={styles.userItemContent}>
@@ -127,6 +280,7 @@ const CriarTreinosScreen = () => {
           </View>
         </View>
       </Modal>
+
       <View style={styles.card}>
         <Text style={styles.heading}>Pessoa</Text>
         <TouchableOpacity
@@ -151,37 +305,78 @@ const CriarTreinosScreen = () => {
           </Text>
         </TouchableOpacity>
       </View>
-      {selectedUser && treinosUsuarioSelecionado.length > 0 && (
-        <>
-          {treinosUsuarioSelecionado
-            .sort((a, b) => a.nomeTreino.localeCompare(b.nomeTreino))
-            .map((treino, index) => (
+
+      <ScrollView style={styles.treinosContainer}>
+        {selectedUser && (
+          <>
+            {treinosUsuarioSelecionado.map((treino, index) => (
               <View key={index} style={styles.card}>
-                <Text style={styles.heading}>{treino.nomeTreino}</Text>
-                <View style={styles.buttonsContainer}>
-                  <TouchableOpacity
-                    style={[styles.button, styles.moreButton]}
-                    onPress={adicionarTreino}
-                  >
-                    <Text style={styles.text}>Mais</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.button, styles.deleteButton]}
-                    onPress={() => removerTreino(index)}
-                  >
-                    <Text style={styles.text}>Excluir</Text>
-                  </TouchableOpacity>
-                </View>
+                {editingTrainingId === treino.id ? (
+                  <View style={styles.editingContainer}>
+                    <TextInput
+                      style={styles.inputNomeTreino}
+                      placeholder="Nome do treino"
+                      value={newTrainingName}
+                      onChangeText={setNewTrainingName}
+                    />
+                    <TouchableOpacity
+                      style={[styles.button, styles.saveButton]}
+                      onPress={() => salvarNomeTreino(treino.id)}
+                    >
+                      <Text style={styles.text}>Salvar</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <>
+                    <View style={styles.trainingNameContainer}>
+                      <Text style={styles.heading}>{treino.nomeTreino}</Text>
+                      <TouchableOpacity
+                        style={styles.editButton}
+                        onPress={() => iniciarEdicaoNomeTreino(treino.id)}
+                      >
+                        <Ionicons name="pencil" size={20} color="#fff" />
+                      </TouchableOpacity>
+                    </View>
+                    <TouchableOpacity
+                      style={[styles.button, styles.addExerciseButton]}
+                      onPress={() => navigateToAddExercises(treino)}
+                    >
+                      <Text style={styles.text}>Editar Exercícios</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[styles.button, styles.deleteButton]}
+                      onPress={() => excluirTreino(treino.id)}
+                    >
+                      <Text style={styles.text}>Excluir Treino</Text>
+                    </TouchableOpacity>
+                  </>
+                )}
               </View>
             ))}
-          <TouchableOpacity
-            style={[styles.button, styles.addTreinoButton]}
-            onPress={adicionarTreino}
-          >
-            <Text style={styles.text}>Adicionar Treino</Text>
-          </TouchableOpacity>
-        </>
-      )}
+            <View style={styles.card}>
+              <TextInput
+                style={styles.inputNomeTreino}
+                placeholder="Nome do treino"
+                value={newTrainingName}
+                onChangeText={setNewTrainingName}
+              />
+              <TouchableOpacity
+                style={[styles.button, styles.addTreinoButton]}
+                onPress={adicionarTreino}
+              >
+                <Text style={styles.text}>Criar Novo Treino</Text>
+              </TouchableOpacity>
+              <Text style={styles.heading}>Ou</Text>
+              <TouchableOpacity
+                style={[styles.button, styles.addTreinoButton]}
+                onPress={() => setPredefinidoModalVisible(true)}
+              >
+                <Text style={styles.text}>Usar Predefinido</Text>
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
+      </ScrollView>
     </View>
   );
 };
@@ -211,6 +406,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 10,
     color: "white",
+    textAlign: 'center'
   },
   text: {
     fontSize: 16,
@@ -225,17 +421,30 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 10,
   },
-  moreButton: {
-    backgroundColor: "#2ecc71",
-  },
-  deleteButton: {
-    backgroundColor: "#ff3333",
-  },
-  addTreinoButton: {
+  addExerciseButton: {
     backgroundColor: "#3498db",
   },
-  buttonsContainer: {
-    flexDirection: "row",
+  addTreinoButton: {
+    backgroundColor: "#2DCC70",
+  },
+  deleteButton: {
+    backgroundColor: "#e74c3c",
+  },
+  saveButton: {
+    backgroundColor: "#2DCC70",
+  },
+  editButton: {
+    marginLeft: 10,
+  },
+  treinosContainer: {
+    flex: 1,
+  },
+  inputNomeTreino: {
+    backgroundColor: "#555",
+    color: "white",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    marginBottom: 10,
   },
   modalContainer: {
     flex: 1,
@@ -286,6 +495,14 @@ const styles = StyleSheet.create({
   userText: {
     color: "white",
   },
+  trainingItem: {
+    padding: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#555",
+  },
+  trainingText: {
+    color: "white",
+  },
   cancelButton: {
     backgroundColor: "#ff3333",
     borderRadius: 10,
@@ -296,6 +513,17 @@ const styles = StyleSheet.create({
   },
   flatListContent: {
     flexGrow: 1,
+  },
+  editingContainer: {
+    flexDirection: "column",
+  },
+  trainingNameContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  buttonText: {
+    color: "white",
   },
 });
 

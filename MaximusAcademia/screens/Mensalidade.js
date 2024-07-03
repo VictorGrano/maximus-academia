@@ -6,12 +6,14 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { collection, getDocs, query, where, updateDoc, doc, onSnapshot } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { db, auth, storage } from '../services/fireBaseConfig';
+import LoadingScreen from './Loading';
 
 const MensalidadeScreen = () => {
   const [uid, setUid] = useState('');
   const [mensalidades, setMensalidades] = useState([]);
   const [comprovante, setComprovante] = useState(false);
   const [documento, setDocumento] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const fetchUid = async () => {
@@ -20,14 +22,11 @@ const MensalidadeScreen = () => {
         if (storedUid !== null) {
           setUid(storedUid);
           getMensalidade(storedUid);
-        } else {
-          // Tratar o caso em que o uid não está armazenado no AsyncStorage
         }
       } catch (error) {
         console.error('Erro ao recuperar o uid do AsyncStorage:', error);
       }
     };
-
     fetchUid();
   }, []);
 
@@ -57,6 +56,7 @@ const MensalidadeScreen = () => {
   }, []);
 
   const getMensalidade = async (uid) => {
+    setIsLoading(true);
     try {
       const mensalidadeQ = query(
         collection(db, 'mensalidades'),
@@ -78,8 +78,10 @@ const MensalidadeScreen = () => {
       );
 
       setMensalidades(mensalidadesComPlanos);
-      updateStatusMensalidade(mensalidadesComPlanos); // Chamando a função para atualizar o status
+      updateStatusMensalidade(mensalidadesComPlanos);
+      setIsLoading(false);
     } catch (error) {
+      setIsLoading(false);
       console.error('Erro ao obter mensalidades:', error);
     }
   }
@@ -90,6 +92,7 @@ const MensalidadeScreen = () => {
   }
 
   const updateStatusMensalidade = async (mensalidades) => {
+    setIsLoading(true);
     try {
       for (const mensalidade of mensalidades) {
         if (mensalidade.status === 'Aguardando Comprovante') {
@@ -101,60 +104,61 @@ const MensalidadeScreen = () => {
           await updateDoc(doc(db, 'mensalidades', mensalidade.id), { status: 'Não Pago' });
         }
       }
+      setIsLoading(false);
     } catch (error) {
+      setIsLoading(false);
       console.error('Erro ao atualizar status da mensalidade:', error);
     }
   }
 
   const handlePagar = async (mensalidadeId, link) => {
     try {
+      setIsLoading(true);
       await Linking.openURL(link);
       await updateDoc(doc(db, 'mensalidades', mensalidadeId), { status: 'Aguardando Comprovante' });
+      setIsLoading(false);
     } catch (error) {
+      setIsLoading(false);
       console.error('Erro ao abrir URL:', error);
     }
   }
 
   const handleAnexarComprovante = async () => {
+    setIsLoading(true);
     try {
-      // Usando DocumentPicker para obter o documento PDF
       const result = await DocumentPicker.getDocumentAsync({ type: 'application/pdf' });
-      console.log(result);
-  
-      // Acessando o URI do documento selecionado
-      const documentoURI = result.assets[0].uri;
-      console.log(documentoURI);
-  
-      // Definindo o URI do documento no estado
-      setDocumento(documentoURI);
-  
-      // Atualizando o estado para indicar que um comprovante foi selecionado
-      setComprovante(true);
+      if (result.type === 'success') {
+        setDocumento(result.uri);
+        setComprovante(true);
+      }
+      setIsLoading(false);
     } catch (error) {
+      setIsLoading(false);
       console.error('Erro ao selecionar o documento:', error);
     }
   };  
 
   const handleEnviarPagamento = async () => {
+    setIsLoading(true);
     try {
       if (documento) {
-        const nomePessoa = mensalidades[0].nome; // Supondo que o nome da pessoa esteja disponível nos dados da mensalidade
-        const storageRef = ref(storage, `comprovantes/${nomePessoa}`); // Caminho para a pasta "comprovantes" com o nome da pessoa e o nome original do arquivo
-        const response = await fetch(documento); // Baixa o arquivo da URI
-        const blob = await response.blob(); // Converte a resposta para um blob
+        const nomePessoa = mensalidades[0].nome;
+        const storageRef = ref(storage, `comprovantes/${nomePessoa}`);
+        const response = await fetch(documento);
+        const blob = await response.blob(); 
         const metadata = {
           contentType: 'application/pdf'
         };
         await uploadBytes(storageRef, blob, metadata); // Upload do blob para o armazenamento
         const downloadURL = await getDownloadURL(storageRef);
-        await updateDoc(doc(db, 'mensalidades', mensalidades[0].id), { status: 'Aguardando Aprovação' });
-        await updateDoc(doc(db, 'mensalidades', mensalidades[0].id), { comprovante: downloadURL });
-  
-        // Restante do código para lidar com o envio do pagamento...
+        await updateDoc(doc(db, 'mensalidades', mensalidades[0].id), { status: 'Aguardando Aprovação', comprovante: downloadURL });
+        setIsLoading(false);
       } else {
+        setIsLoading(false);
         console.error('Documento não selecionado ou não há mensalidades disponíveis.');
       }
     } catch (error) {
+      setIsLoading(false);
       console.error('Erro ao enviar o pagamento:', error);
     }
   };
@@ -164,7 +168,7 @@ const MensalidadeScreen = () => {
       case 'Aguardando Comprovante':
         return 'yellow';
       case 'Pago':
-        return '#2ecc71';
+        return '#2DCC70';
       case 'Em Aberto':
         return 'white';
       case 'Não Pago':
@@ -172,6 +176,10 @@ const MensalidadeScreen = () => {
       default:
         return 'white';
     }
+  }
+
+  if (isLoading) {
+    return <LoadingScreen/>;
   }
 
   return (
@@ -251,10 +259,10 @@ const styles = StyleSheet.create({
   },
   valorDestacado: {
     fontWeight: 'bold',
-    color: '#2ecc71',
+    color: '#2DCC70',
   },
   button: {
-    backgroundColor: '#2ecc71',
+    backgroundColor: '#2DCC70',
     borderRadius: 5,
     paddingVertical: 10,
     alignItems: 'center',

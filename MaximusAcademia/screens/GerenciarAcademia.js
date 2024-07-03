@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)', // Sobreposição escura
   },
   button: {
-    backgroundColor: '#2ecc71',
+    backgroundColor: '#2DCC70',
     borderRadius: 5,
     padding: 15,
     marginBottom: 20,
