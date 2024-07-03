@@ -66,7 +66,7 @@ const TimerScreen = () => {
           isPlaying={isPlaying}
           duration={timerMinutes * 60 + timerSeconds}
           size={200}
-          colors={['#2ecc71']}
+          colors={['#2DCC70']}
           onComplete={() => setIsPlaying(false)}
           key={`${timerMinutes}:${timerSeconds}`}
           ref={countdownRef}
@@ -163,13 +163,13 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   button: {
-    backgroundColor: '#2ecc71',
+    backgroundColor: '#2DCC70',
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 5,
   },
   modeButton: {
-    backgroundColor: '#2ecc71',
+    backgroundColor: '#2DCC70',
     marginTop: 20,
     paddingVertical: 10,
     paddingHorizontal: 20,

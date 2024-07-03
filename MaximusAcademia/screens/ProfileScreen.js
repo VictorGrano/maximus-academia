@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   icon: {
-    color: "#2ecc71",
+    color: "#2DCC70",
     marginLeft: 10,
   },
   title: {
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     color: "#ffffff",
   },
   button: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     alignItems: "center",
     justifyContent: "center",
     width: 100,

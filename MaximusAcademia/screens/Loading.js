@@ -27,7 +27,7 @@ const LoadingScreen = () => {
     <View style={styles.container}>
       <View style={styles.background}></View>
         <Animated.View style={{ transform: [{ scale: pulseAnimation }] }}>
-          <Ionicons name="fitness" size={100} color="#2ecc71" />
+          <Ionicons name="fitness" size={100} color="#2DCC70" />
           <Text style={styles.texto}>Carregando...</Text>
         </Animated.View>
     </View>
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#222222", // Defina a cor do fundo aqui
   },
   texto: {
-    color: '#2ecc71',
+    color: '#2DCC70',
     alignItems: "center",
     marginLeft: 10,
   }

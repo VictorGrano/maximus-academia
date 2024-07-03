@@ -87,12 +87,12 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 24,
-    color: '#2ecc71',
+    color: '#2DCC70',
     fontWeight: 'bold',
     marginHorizontal: 10,
   },
   continueButton: {
-    backgroundColor: '#2ecc71',
+    backgroundColor: '#2DCC70',
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 5,

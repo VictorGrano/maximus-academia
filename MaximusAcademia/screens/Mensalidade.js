@@ -168,7 +168,7 @@ const MensalidadeScreen = () => {
       case 'Aguardando Comprovante':
         return 'yellow';
       case 'Pago':
-        return '#2ecc71';
+        return '#2DCC70';
       case 'Em Aberto':
         return 'white';
       case 'Não Pago':
@@ -259,10 +259,10 @@ const styles = StyleSheet.create({
   },
   valorDestacado: {
     fontWeight: 'bold',
-    color: '#2ecc71',
+    color: '#2DCC70',
   },
   button: {
-    backgroundColor: '#2ecc71',
+    backgroundColor: '#2DCC70',
     borderRadius: 5,
     paddingVertical: 10,
     alignItems: 'center',

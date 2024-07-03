@@ -17,6 +17,7 @@ import {
   doc,
   arrayRemove,
 } from "firebase/firestore";
+import LoadingScreen from "./Loading";
 
 const ExercicioScreen = ({ route, navigation }) => {
   const { uid, nomeTreino } = route.params;
@@ -25,6 +26,7 @@ const ExercicioScreen = ({ route, navigation }) => {
   const [novoNomeTreino, setNovoNomeTreino] = useState(nomeTreino);
   const [isPersonal, setIsPersonal] = useState(false);
   const [treinoId, setTreinoId] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
@@ -35,6 +37,7 @@ const ExercicioScreen = ({ route, navigation }) => {
   }, [navigation]);
 
   const loadExercicios = async () => {
+    setIsLoading(true);
     try {
       const treinoQuery = query(
         collection(db, "treinos"),
@@ -45,6 +48,7 @@ const ExercicioScreen = ({ route, navigation }) => {
 
       if (treinoSnapshot.empty) {
         console.log("Nenhum treino encontrado.");
+        setIsLoading(false);
         return;
       }
 
@@ -59,13 +63,14 @@ const ExercicioScreen = ({ route, navigation }) => {
         index, // Adicionando o índice do exercício
       }));
       setExercicios(exerciciosArray);
-      setIsLoading(false);
     } catch (error) {
       console.error("Erro ao carregar exercícios:", error);
     }
+    setIsLoading(false);
   };
 
   const handleNomeTreinoChange = async () => {
+    setIsLoading(true);
     try {
       const treinoDocRef = doc(db, "treinos", treinoId);
       await updateDoc(treinoDocRef, { nomeTreino: novoNomeTreino });
@@ -73,6 +78,7 @@ const ExercicioScreen = ({ route, navigation }) => {
       loadExercicios();
     } catch (error) {
       console.error("Erro ao atualizar o nome do treino:", error);
+      setIsLoading(false);
     }
   };
 
@@ -82,6 +88,7 @@ const ExercicioScreen = ({ route, navigation }) => {
   };
 
   const handleExcluirExercicio = async (exercicioId) => {
+    setIsLoading(true);
     try {
       const treinoDocRef = doc(db, "treinos", treinoId);
       const exercicioParaExcluir = exercicios.find(
@@ -98,7 +105,12 @@ const ExercicioScreen = ({ route, navigation }) => {
     } catch (error) {
       console.error("Erro ao excluir exercício:", error);
     }
+    setIsLoading(false);
   };
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
 
   return (
     <ScrollView style={styles.container}>
@@ -186,7 +198,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 16,
     textAlign: "center",
-    color: "#2ecc71",
+    color: "#2DCC70",
   },
   exercicioContainer: {
     backgroundColor: "#333333",
@@ -198,7 +210,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
     marginBottom: 8,
-    color: "#2ecc71",
+    color: "#2DCC70",
   },
   detailContainer: {
     marginTop: 8,
@@ -218,7 +230,7 @@ const styles = StyleSheet.create({
     color: "black",
   },
   editButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     padding: 10,
     borderRadius: 8,
     marginTop: 8,
@@ -231,7 +243,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   confirmButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     padding: 10,
     borderRadius: 8,
     marginTop: 8,

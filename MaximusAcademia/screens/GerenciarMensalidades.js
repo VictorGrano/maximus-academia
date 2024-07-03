@@ -257,10 +257,10 @@ const GerenciarMensalidadesScreen = () => {
       <Text style={styles.itemText}>Valor: {item.valor}</Text>
       <Text style={styles.itemText}>Status: {item.status}</Text>
       {item.comprovante && (
-        <TouchableOpacity
+        <TouchableOpacity style={styles.visualizaComprovante}
           onPress={() => handleVisualizarComprovante(item.comprovante)}
         >
-          <Text style={styles.linkText}>Visualizar Comprovante</Text>
+          <Text style={styles.buttonText}>Visualizar Comprovante</Text>
         </TouchableOpacity>
       )}
       {(item.status === "Aguardando Aprovação" ||
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   filterButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     borderRadius: 5,
     paddingVertical: 10,
     paddingHorizontal: 15,
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   searchButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     borderRadius: 5,
     paddingVertical: 10,
     paddingHorizontal: 20,
@@ -475,7 +475,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   definirComoPagoButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#219651",
+    borderRadius: 5,
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 10,
+  },
+  visualizaComprovante: {
+    backgroundColor: "#2DCC70",
     borderRadius: 5,
     paddingVertical: 10,
     paddingHorizontal: 15,
@@ -484,7 +493,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   editarPlanoButton: {
-    backgroundColor: "#3498db",
+    backgroundColor: "#13753B",
     borderRadius: 5,
     paddingVertical: 10,
     paddingHorizontal: 15,
@@ -509,7 +518,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   linkText: {
-    color: "#2ecc71",
+    color: "#2DCC70",
     fontSize: 16,
     textDecorationLine: "underline",
     marginBottom: 5,
@@ -551,7 +560,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   adicionarMensalidadeButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     borderRadius: 5,
     paddingVertical: 10,
     paddingHorizontal: 15,

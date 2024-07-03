@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   },
   buttonLogin: {
     width: '100%',
-    backgroundColor: '#2ecc71', // Cor do botão de login alterada para verde
+    backgroundColor: '#2DCC70', // Cor do botão de login alterada para verde
     padding: 12,
     marginBottom: 16,
     borderRadius: 20, // Arredonda os cantos
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   },
   buttonRegister: {
     width: '100%',
-    backgroundColor: '#2ecc71', // Cor do botão de registro alterada para verde
+    backgroundColor: '#2DCC70', // Cor do botão de registro alterada para verde
     padding: 12,
     borderRadius: 20, // Arredonda os cantos
     alignItems: 'center',
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   forgotPasswordText:{
-    color: '#2ecc71',
+    color: '#2DCC70',
     textDecorationLine: 'underline',
   }
 });

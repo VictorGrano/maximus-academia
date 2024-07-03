@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   addButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     borderRadius: 5,
     paddingVertical: 15,
     alignItems: "center",

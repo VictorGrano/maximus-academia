@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     color: 'grey',
   },
   button: {
-    backgroundColor: '#2ecc71',
+    backgroundColor: '#2DCC70',
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',

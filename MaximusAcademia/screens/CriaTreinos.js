@@ -11,7 +11,7 @@ import {
   Image,
   Alert,
 } from "react-native";
-import { collection, query, getDocs, where, deleteDoc, doc, addDoc, updateDoc } from "firebase/firestore";
+import { collection, query, getDocs, where, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore";
 import { db } from "../services/fireBaseConfig";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
@@ -24,10 +24,17 @@ const CriarTreinosScreen = ({ navigation }) => {
   const [treinosUsuarioSelecionado, setTreinosUsuarioSelecionado] = useState([]);
   const [newTrainingName, setNewTrainingName] = useState("");
   const [editingTrainingId, setEditingTrainingId] = useState(null);
+  const [predefinidos, setPredefinidos] = useState([]);
+  const [selectingPredefined, setSelectingPredefined] = useState(false);
+  const [predefinidoModalVisible, setPredefinidoModalVisible] = useState(false);
 
   useEffect(() => {
     fetchUsuarios();
   }, [searchTerm]);
+
+  useEffect(() => {
+    fetchPredefinidos();
+  }, []);
 
   const fetchUsuarios = async () => {
     try {
@@ -44,6 +51,19 @@ const CriarTreinosScreen = ({ navigation }) => {
       setUsuarios(filteredUsuarios);
     } catch (error) {
       console.error("Erro ao obter usuários:", error);
+    }
+  };
+
+  const fetchPredefinidos = async () => {
+    try {
+      const predefinidosSnapshot = await getDocs(collection(db, "treinosPredefinidos"));
+      const predefinidosData = predefinidosSnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setPredefinidos(predefinidosData);
+    } catch (error) {
+      console.error("Erro ao obter treinos predefinidos:", error);
     }
   };
 
@@ -69,6 +89,29 @@ const CriarTreinosScreen = ({ navigation }) => {
       }
     } else {
       Alert.alert("Erro", "O nome do treino não pode estar vazio.");
+    }
+  };
+
+  const adicionarTreinoPredefinido = async (treinoPredefinido) => {
+    if (selectedUser) {
+      const treinoComUsuario = {
+        ...treinoPredefinido,
+        uid: selectedUser.uid,
+      };
+      try {
+        const docRef = await addDoc(collection(db, "treinos"), treinoComUsuario);
+        setTreinosUsuarioSelecionado([
+          ...treinosUsuarioSelecionado,
+          { ...treinoComUsuario, id: docRef.id },
+        ]);
+        setPredefinidoModalVisible(false);
+        Alert.alert("Sucesso", "Treino predefinido adicionado com sucesso.");
+      } catch (error) {
+        console.error("Erro ao adicionar treino predefinido:", error);
+        Alert.alert("Erro", "Não foi possível adicionar o treino predefinido.");
+      }
+    } else {
+      Alert.alert("Erro", "Selecione um usuário primeiro.");
     }
   };
 
@@ -155,6 +198,38 @@ const CriarTreinosScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={predefinidoModalVisible}
+        onRequestClose={() => setPredefinidoModalVisible(false)}
+      >
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Selecione um Treino Predefinido</Text>
+            <FlatList
+              data={predefinidos}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.trainingItem}
+                  onPress={() => adicionarTreinoPredefinido(item)}
+                >
+                  <Text style={styles.trainingText}>{item.nomeTreino}</Text>
+                </TouchableOpacity>
+              )}
+              keyExtractor={(item) => item.id}
+              contentContainerStyle={styles.flatListContent}
+            />
+            <TouchableOpacity
+              style={styles.cancelButton}
+              onPress={() => setPredefinidoModalVisible(false)}
+            >
+              <Text style={styles.buttonText}>Cancelar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
       <Modal
         animationType="slide"
         transparent={true}
@@ -289,7 +364,14 @@ const CriarTreinosScreen = ({ navigation }) => {
                 style={[styles.button, styles.addTreinoButton]}
                 onPress={adicionarTreino}
               >
-                <Text style={styles.text}>Adicionar Treino</Text>
+                <Text style={styles.text}>Criar Novo Treino</Text>
+              </TouchableOpacity>
+              <Text style={styles.heading}>Ou</Text>
+              <TouchableOpacity
+                style={[styles.button, styles.addTreinoButton]}
+                onPress={() => setPredefinidoModalVisible(true)}
+              >
+                <Text style={styles.text}>Usar Predefinido</Text>
               </TouchableOpacity>
             </View>
           </>
@@ -324,6 +406,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 10,
     color: "white",
+    textAlign: 'center'
   },
   text: {
     fontSize: 16,
@@ -342,13 +425,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#3498db",
   },
   addTreinoButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
   },
   deleteButton: {
     backgroundColor: "#e74c3c",
   },
   saveButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
   },
   editButton: {
     marginLeft: 10,
@@ -410,6 +493,14 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   userText: {
+    color: "white",
+  },
+  trainingItem: {
+    padding: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#555",
+  },
+  trainingText: {
     color: "white",
   },
   cancelButton: {

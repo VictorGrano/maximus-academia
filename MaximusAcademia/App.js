@@ -28,6 +28,9 @@ import AddExerciseToTrainingScreen from "./screens/AddExercise";
 import VisualizarExerciciosScreen from "./screens/VisualizaExercicio";
 import ExerciseDetailScreen from "./screens/ExerciseDetailScreen";
 import GerenciarPlanosScreen from "./screens/GerenciarPlanos";
+import EditarPredefinidosScreen from "./screens/EditarPredefinidosScreen";
+import EditarExerciciosPredefinidosScreen from "./screens/EditarExerciciosPredefinidosScreen";
+import LoadingScreen from "./screens/Loading";
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -36,7 +39,9 @@ function MyTabs({ tipoUsuario }) {
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarStyle: { backgroundColor: "black" }, // Define a cor preta para o item destacado
+        tabBarStyle: { backgroundColor: "black", borderTopWidth: 0, elevation: 0 }, // Remove o traço branco e define a cor preta para a barra de navegação
+        tabBarLabelStyle: { color: "#FFFFFF" }, // Define a cor do texto da barra de navegação
+        tabBarItemStyle: { paddingVertical: 5 }, // Ajusta o tamanho dos botões da barra de navegação
       }}
     >
       <Tab.Screen
@@ -48,7 +53,7 @@ function MyTabs({ tipoUsuario }) {
         }
         options={{
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" color={color} size={size} />
+            <Ionicons name="home" color={"#2DCC70"} size={size} />
           ),
           headerShown: false,
         }}
@@ -58,7 +63,7 @@ function MyTabs({ tipoUsuario }) {
         component={TreinosScreen}
         options={{
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="barbell" color={color} size={size} />
+            <Ionicons name="barbell" color={"#2DCC70"} size={size} />
           ),
           headerShown: false,
         }}
@@ -69,7 +74,7 @@ function MyTabs({ tipoUsuario }) {
           component={MensalidadeScreen}
           options={{
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="cash" color={color} size={size} />
+              <Ionicons name="cash" color={"#2DCC70"} size={size} />
             ),
             headerShown: false,
           }}
@@ -81,7 +86,7 @@ function MyTabs({ tipoUsuario }) {
           component={GerenciarAcademiaScreen}
           options={{
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="people-circle" color={color} size={size} />
+              <Ionicons name="people-circle" color={"#2DCC70"} size={size} />
             ),
             headerShown: false,
           }}
@@ -93,7 +98,7 @@ function MyTabs({ tipoUsuario }) {
           component={GerenciarUsuariosScreen}
           options={{
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="people" color={color} size={size} />
+              <Ionicons name="people" color={"#2DCC70"} size={size} />
             ),
             headerShown: false,
           }}
@@ -104,7 +109,7 @@ function MyTabs({ tipoUsuario }) {
         component={SettingsScreen}
         options={{
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="settings" color={color} size={size} />
+            <Ionicons name="settings" color={"#2DCC70"} size={size} />
           ),
           headerShown: false,
         }}
@@ -138,7 +143,7 @@ const App = () => {
   }, []);
 
   if (isLoading) {
-    return <View>{/* Exibir um componente de carregamento aqui */}</View>;
+    return <LoadingScreen/>;
   }
 
   return (
@@ -148,6 +153,7 @@ const App = () => {
         screenOptions={{
           headerStyle: {
             backgroundColor: "#333333", // Cor de fundo do cabeçalho
+            shadowColor: "transparent", // Remove o traço branco em cima
           },
           headerTitleStyle: {
             color: "white", // Cor do texto do cabeçalho
@@ -205,6 +211,16 @@ const App = () => {
           name="CriaTreinos"
           component={CriarTreinosScreen}
           options={{ title: "Criar e Editar Treinos" }}
+        />
+        <Stack.Screen
+          name="EditarPredefinidos"
+          component={EditarPredefinidosScreen}
+          options={{ title: "Criar e Editar Treinos Predefinidos" }}
+        />
+        <Stack.Screen
+          name="Editar Exercícios Predefinidos"
+          component={EditarExerciciosPredefinidosScreen}
+          options={{ title: "Editar Exercícios" }}
         />
         <Stack.Screen
           name="Gerenciar Mensalidades"

@@ -7,6 +7,7 @@ import LoadingScreen from './Loading';
 const DetalhesUsuarioScreen = ({ route, navigation }) => {
   const { uid } = route.params;
   const [usuario, setUsuario] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const fetchData = async () => {
     try {
@@ -17,7 +18,9 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
         const userData = doc.data();
         setUsuario(userData);
       });
+      setIsLoading(false);
     } catch (error) {
+      setIsLoading(false);
       console.error('Erro ao buscar dados do usuário:', error);
     }
   };
@@ -28,6 +31,10 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
     });
     return unsubscribe;
   }, [navigation, uid]);
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
 
   return (
     <View style={styles.container}>
@@ -44,7 +51,7 @@ const DetalhesUsuarioScreen = ({ route, navigation }) => {
             <Text style={styles.detail}>É Personal: {usuario?.isPersonal ? 'Sim' : 'Não'}</Text>
           </>
         ) : (
-          <ActivityIndicator size="large" color="purple" style={styles.loading} />
+          <LoadingScreen/>
         )}
       </View>
     </View>
@@ -69,7 +76,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 16,
     textAlign: 'center',
-    color: '#2ecc71', // Verde
+    color: '#2DCC70', // Verde
   },
   userInfo: {
     alignItems: "center",
@@ -83,11 +90,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     color: 'white',
   },
-  loading: {
-    marginTop: 20,
-  },
   largeButton: {
-    backgroundColor: '#2ecc71',
+    backgroundColor: '#2DCC70',
     padding: 15,
     borderRadius: 5,
     alignItems: 'center',
@@ -102,7 +106,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     textAlign: 'center',
     paddingVertical: 8,
-    color: '#2ecc71', // Verde
+    color: '#2DCC70', // Verde
   },
   treinoCard: {
     padding: 20, // Aumentei o padding
@@ -113,7 +117,7 @@ const styles = StyleSheet.create({
   treinoTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#2ecc71', // Verde
+    color: '#2DCC70', // Verde
   },
   deleteButton: {
     backgroundColor: '#e74c3c',

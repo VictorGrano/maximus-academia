@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     color: "#fff",
   },
   editarButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     borderRadius: 5,
     paddingVertical: 10,
     paddingHorizontal: 20,
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
     color: "#000",
   },
   adicionarButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     borderRadius: 5,
     paddingVertical: 15,
     alignItems: "center",
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   salvarButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     borderRadius: 5,
     paddingVertical: 15,
     alignItems: "center",

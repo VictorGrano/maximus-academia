@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Image,
   TouchableOpacity,
-  Modal,
   ScrollView,
 } from "react-native";
 import {
@@ -21,6 +20,7 @@ import {
 } from "firebase/firestore";
 import { db } from "../services/fireBaseConfig";
 import { Ionicons } from "@expo/vector-icons";
+import { Provider, Menu } from "react-native-paper";
 import LoadingScreen from "./Loading";
 
 const AddExerciseToTrainingScreen = ({ route, navigation }) => {
@@ -28,15 +28,77 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
   const [exercises, setExercises] = useState([]);
   const [filteredExercises, setFilteredExercises] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filters, setFilters] = useState({ bodyPart: '', equipment: '', secondaryMuscles: '' });
+  const [filters, setFilters] = useState({ bodyPart: '', equipment: '', target: '' });
   const [selectedExercises, setSelectedExercises] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [modalVisible, setModalVisible] = useState(false);
+  const [bodyPartMenuVisible, setBodyPartMenuVisible] = useState(false);
+  const [equipmentMenuVisible, setEquipmentMenuVisible] = useState(false);
+  const [targetMenuVisible, setTargetMenuVisible] = useState(false);
 
   const filterOptions = {
-    bodyParts: ["waist", "upper legs", "back", "chest", "lower legs", "cardio"],
-    equipment: ["body weight", "cable", "leverage machine", "medicine ball", "band", "stability ball"],
-    secondaryMuscles: ["hip flexors", "lower back", "obliques", "hamstrings", "glutes", "biceps", "triceps", "shoulders"]
+    bodyParts: [
+      "Braços",
+      "Braços Inferiores",
+      "Cardio",
+      "Cintura",
+      "Costas",
+      "Ombros",
+      "Parte Superior Das Pernas",
+      "Peito",
+      "Pernas Inferiores",
+      "Pescoço"
+    ],
+    equipment: [
+      "Barra",
+      "Barra EZ",
+      "Barra Olímpica",
+      "Bicicleta Ergométrica",
+      "Bola Bosu",
+      "Bola de Estabilidade",
+      "Bola Medicinal",
+      "Cabo",
+      "Corda de Batalha",
+      "Elíptico",
+      "Escada (Stairmill)",
+      "Faixa de Resistência",
+      "Faixa Elástica",
+      "Foam Roller",
+      "Halteres",
+      "Kettlebell",
+      "Máquina Assistida",
+      "Máquina Leverage",
+      "Marreta",
+      "Peso Adicional",
+      "Peso Corporal",
+      "Pneu",
+      "Rolo de Abdominal",
+      "SkiErg",
+      "Smith Machine",
+      "Trap Bar",
+      "Trenó",
+      "Upper Body Ergometer"
+    ],
+    targets: [
+      "Abdominais",
+      "Abdutores",
+      "Adutores",
+      "Antebraços",
+      "Bíceps",
+      "Coluna Vertebral",
+      "Deltoides",
+      "Elevador Da Escápula",
+      "Glúteos",
+      "Isquiotibiais",
+      "Latíssimos",
+      "Panturrilhas",
+      "Parte Superior Das Costas",
+      "Peitorais",
+      "Quadríceps",
+      "Serrátil Anterior",
+      "Sistema Cardiovascular",
+      "Trapézio",
+      "Tríceps"
+    ],
   };
 
   useEffect(() => {
@@ -115,15 +177,15 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
 
   const handleSearch = (query) => {
     setSearchQuery(query);
-    filterExercises(query, filters.bodyPart, filters.equipment, filters.secondaryMuscles);
+    filterExercises(query, filters.bodyPart, filters.equipment, filters.target);
   };
 
-  const filterExercises = (query, bodyPart, equipment, secondaryMuscles) => {
+  const filterExercises = (query, bodyPart, equipment, target) => {
     const filtered = exercises.filter(exercise =>
       (exercise.name && exercise.name.toLowerCase().includes(query.toLowerCase())) &&
       (bodyPart ? exercise.bodyPart === bodyPart : true) &&
       (equipment ? exercise.equipment === equipment : true) &&
-      (secondaryMuscles ? exercise.secondaryMuscles.includes(secondaryMuscles) : true)
+      (target ? exercise.target === target : true)
     );
     setFilteredExercises(filtered);
   };
@@ -131,11 +193,12 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
   const handleFilterChange = (type, value) => {
     const newFilters = { ...filters, [type]: value };
     setFilters(newFilters);
-    filterExercises(searchQuery, newFilters.bodyPart, newFilters.equipment, newFilters.secondaryMuscles);
+    filterExercises(searchQuery, newFilters.bodyPart, newFilters.equipment, newFilters.target);
   };
 
   const handleClearFilters = () => {
-    setFilters({ bodyPart: '', equipment: '', secondaryMuscles: '' });
+    setFilters({ bodyPart: '', equipment: '', target: '' });
+    setSearchQuery('');
     setFilteredExercises(exercises);
   };
 
@@ -155,7 +218,7 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
 
   const handleSaveExercises = async () => {
     if (selectedExercises.length === 0) return;
-  
+
     try {
       const treinoRef = collection(db, "treinos");
       const treinoQuery = query(
@@ -164,7 +227,7 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
         where("nomeTreino", "==", nomeTreino)
       );
       const treinoSnapshot = await getDocs(treinoQuery);
-  
+
       if (!treinoSnapshot.empty) {
         const treinoId = treinoSnapshot.docs[0].id;
         const treinoDocRef = doc(db, "treinos", treinoId);
@@ -195,7 +258,7 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
         };
         await addDoc(treinoRef, novoTreino);
       }
-  
+
       console.log("Exercícios salvos com sucesso!");
       navigation.goBack();
     } catch (error) {
@@ -226,193 +289,204 @@ const AddExerciseToTrainingScreen = ({ route, navigation }) => {
   }
 
   return (
-    <View style={styles.container}>
-      <TextInput
-        style={styles.searchInput}
-        placeholder="Pesquisar exercícios..."
-        onChangeText={handleSearch}
-        value={searchQuery}
-        placeholderTextColor="#999"
-      />
-      <TouchableOpacity
-        onPress={() => setModalVisible(true)}
-        style={styles.filterButton}
-      >
-        <Ionicons name="filter" size={20} color="#fff" />
-        <Text style={styles.filterButtonText}>Filtrar</Text>
-      </TouchableOpacity>
-      <FlatList
-        data={filteredExercises}
-        numColumns={2}
-        renderItem={({ item }) => {
-          const selectedExercise = selectedExercises.find(
-            (exercise) => exercise.id === item.id
-          );
-          return (
-            <TouchableOpacity
-              style={styles.exerciseCard}
-              onPress={() => toggleExerciseSelection(item)}
-            >
-              <Image
-                source={{ uri: item.gifUrl }}
-                style={styles.exerciseImage}
+    <Provider>
+      <View style={styles.container}>
+        <View style={styles.searchContainer}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Pesquisar exercícios..."
+            onChangeText={handleSearch}
+            value={searchQuery}
+            placeholderTextColor="#999"
+          />
+          <TouchableOpacity onPress={handleClearFilters} style={styles.clearButton}>
+            <Ionicons name="close-circle" size={24} color="#fff" />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.filterContainer}>
+          <Menu
+            visible={bodyPartMenuVisible}
+            onDismiss={() => setBodyPartMenuVisible(false)}
+            anchor={
+              <TouchableOpacity onPress={() => setBodyPartMenuVisible(true)} style={styles.filterButton}>
+                <Text style={styles.filterButtonText}>
+                  Parte do Corpo {bodyPartMenuVisible ? <Ionicons name="chevron-up" size={10} color="#fff" /> : <Ionicons name="chevron-down" size={10} color="#fff" />}
+                </Text>
+              </TouchableOpacity>
+            }
+          >
+            {filterOptions.bodyParts.map((item) => (
+              <Menu.Item
+                key={item}
+                onPress={() => {
+                  handleFilterChange("bodyPart", item);
+                  setBodyPartMenuVisible(false);
+                }}
+                title={item}
               />
-              <Text style={styles.exerciseName}>{item.name}</Text>
-              <Text style={styles.exerciseMuscle}>{item.target}</Text>
-              {selectedExercise && selectedExercise.isSelected && (
-                <Ionicons
-                  name="checkmark-circle"
-                  size={24}
-                  color="green"
-                  style={styles.selectedIcon}
+            ))}
+          </Menu>
+          <Menu
+            visible={equipmentMenuVisible}
+            onDismiss={() => setEquipmentMenuVisible(false)}
+            anchor={
+              <TouchableOpacity onPress={() => setEquipmentMenuVisible(true)} style={styles.filterButton}>
+                <Text style={styles.filterButtonText}>
+                  Equipamento {equipmentMenuVisible ? <Ionicons name="chevron-up" size={10} color="#fff" /> : <Ionicons name="chevron-down" size={10} color="#fff" />}
+                </Text>
+              </TouchableOpacity>
+            }
+          >
+            {filterOptions.equipment.map((item) => (
+              <Menu.Item
+                key={item}
+                onPress={() => {
+                  handleFilterChange("equipment", item);
+                  setEquipmentMenuVisible(false);
+                }}
+                title={item}
+              />
+            ))}
+          </Menu>
+          <Menu
+            visible={targetMenuVisible}
+            onDismiss={() => setTargetMenuVisible(false)}
+            anchor={
+              <TouchableOpacity onPress={() => setTargetMenuVisible(true)} style={styles.filterButton}>
+                <Text style={styles.filterButtonText}>
+                  Alvo {targetMenuVisible ? <Ionicons name="chevron-up" size={10} color="#fff" /> : <Ionicons name="chevron-down" size={10} color="#fff" />}
+                </Text>
+              </TouchableOpacity>
+            }
+          >
+            {filterOptions.targets.map((item) => (
+              <Menu.Item
+                key={item}
+                onPress={() => {
+                  handleFilterChange("target", item);
+                  setTargetMenuVisible(false);
+                }}
+                title={item}
+              />
+            ))}
+          </Menu>
+        </View>
+
+        <FlatList
+          data={filteredExercises}
+          numColumns={2}
+          renderItem={({ item }) => {
+            const selectedExercise = selectedExercises.find(
+              (exercise) => exercise.id === item.id
+            );
+            return (
+              <TouchableOpacity
+                style={styles.exerciseCard}
+                onPress={() => toggleExerciseSelection(item)}
+              >
+                <Image
+                  source={{ uri: item.gifUrl }}
+                  style={styles.exerciseImage}
                 />
-              )}
-              {selectedExercise && selectedExercise.isSelected && (
-                <View style={styles.selectedDataContainer}>
-                  <TextInput
-                    style={styles.input}
-                    placeholderTextColor="#fff"
-                    placeholder="Carga"
-                    keyboardType="numeric"
-                    value={selectedExercise.carga}
-                    onChangeText={(text) =>
-                      setSelectedExercises((prevExercises) =>
-                        prevExercises.map((ex) =>
-                          ex.id === item.id ? { ...ex, carga: text } : ex
-                        )
-                      )
-                    }
+                <Text style={styles.exerciseName}>{item.name}</Text>
+                <Text style={styles.exerciseMuscle}>{item.target}</Text>
+                {selectedExercise && selectedExercise.isSelected && (
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={24}
+                    color="green"
+                    style={styles.selectedIcon}
                   />
-                  <TouchableOpacity
-                    style={styles.toggleModeButton}
-                    onPress={() => toggleMode(item.id)}
-                  >
-                    <Text style={styles.toggleModeButtonText}>
-                      {selectedExercise.modo === "repeticoes"
-                        ? "Alternar para Tempo"
-                        : "Alternar para Repetições"}
-                    </Text>
-                  </TouchableOpacity>
-                  <TextInput
-                    style={styles.input}
-                    placeholderTextColor="#fff"
-                    placeholder="Séries"
-                    keyboardType="numeric"
-                    value={selectedExercise.series}
-                    onChangeText={(text) =>
-                      setSelectedExercises((prevExercises) =>
-                        prevExercises.map((ex) =>
-                          ex.id === item.id ? { ...ex, series: text } : ex
-                        )
-                      )
-                    }
-                  />
-                  {selectedExercise.modo === "repeticoes" ? (
-                    <>
-                      <TextInput
-                        style={styles.input}
-                        placeholderTextColor="#fff"
-                        placeholder="Repetições"
-                        keyboardType="numeric"
-                        value={selectedExercise.repeticoes}
-                        onChangeText={(text) =>
-                          setSelectedExercises((prevExercises) =>
-                            prevExercises.map((ex) =>
-                              ex.id === item.id
-                                ? { ...ex, repeticoes: text }
-                                : ex
-                            )
-                          )
-                        }
-                      />
-                    </>
-                  ) : (
+                )}
+                {selectedExercise && selectedExercise.isSelected && (
+                  <View style={styles.selectedDataContainer}>
                     <TextInput
                       style={styles.input}
                       placeholderTextColor="#fff"
-                      placeholder="Tempo (segundos)"
+                      placeholder="Carga"
                       keyboardType="numeric"
-                      value={selectedExercise.tempo}
+                      value={selectedExercise.carga}
                       onChangeText={(text) =>
                         setSelectedExercises((prevExercises) =>
                           prevExercises.map((ex) =>
-                            ex.id === item.id ? { ...ex, tempo: text } : ex
+                            ex.id === item.id ? { ...ex, carga: text } : ex
                           )
                         )
                       }
                     />
-                  )}
-                </View>
-              )}
-            </TouchableOpacity>
-          );
-        }}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContainer}
-      />
-      <TouchableOpacity style={styles.saveButton} onPress={handleSaveExercises}>
-        <Text style={styles.saveButtonText}>Confirmar</Text>
-      </TouchableOpacity>
-
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => {
-          setModalVisible(!modalVisible);
-        }}
-      >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalView}>
-            <ScrollView>
-              <Text style={styles.modalTitle}>Filtrar Exercícios</Text>
-              <Text style={styles.modalSubtitle}>Parte do Corpo</Text>
-              {filterOptions.bodyParts.map((bodyPart) => (
-                <TouchableOpacity
-                  key={bodyPart}
-                  onPress={() => handleFilterChange('bodyPart', bodyPart)}
-                  style={[styles.modalButton, filters.bodyPart === bodyPart && styles.modalButtonActive]}
-                >
-                  <Text style={styles.modalButtonText}>{bodyPart}</Text>
-                </TouchableOpacity>
-              ))}
-              <Text style={styles.modalSubtitle}>Equipamento</Text>
-              {filterOptions.equipment.map((equipment) => (
-                <TouchableOpacity
-                  key={equipment}
-                  onPress={() => handleFilterChange('equipment', equipment)}
-                  style={[styles.modalButton, filters.equipment === equipment && styles.modalButtonActive]}
-                >
-                  <Text style={styles.modalButtonText}>{equipment}</Text>
-                </TouchableOpacity>
-              ))}
-              <Text style={styles.modalSubtitle}>Músculos Secundários</Text>
-              {filterOptions.secondaryMuscles.map((muscle) => (
-                <TouchableOpacity
-                  key={muscle}
-                  onPress={() => handleFilterChange('secondaryMuscles', muscle)}
-                  style={[styles.modalButton, filters.secondaryMuscles === muscle && styles.modalButtonActive]}
-                >
-                  <Text style={styles.modalButtonText}>{muscle}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-            <TouchableOpacity
-              onPress={handleClearFilters}
-              style={[styles.modalCloseButton, { backgroundColor: '#e74c3c' }]}
-            >
-              <Text style={styles.modalCloseButtonText}>Limpar Filtros</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setModalVisible(false)}
-              style={[styles.modalCloseButton, { backgroundColor: '#2ecc71' }]}
-            >
-              <Text style={styles.modalCloseButtonText}>Fechar</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-    </View>
+                    <TouchableOpacity
+                      style={styles.toggleModeButton}
+                      onPress={() => toggleMode(item.id)}
+                    >
+                      <Text style={styles.toggleModeButtonText}>
+                        {selectedExercise.modo === "repeticoes"
+                          ? "Alternar para Tempo"
+                          : "Alternar para Repetições"}
+                      </Text>
+                    </TouchableOpacity>
+                    <TextInput
+                      style={styles.input}
+                      placeholderTextColor="#fff"
+                      placeholder="Séries"
+                      keyboardType="numeric"
+                      value={selectedExercise.series}
+                      onChangeText={(text) =>
+                        setSelectedExercises((prevExercises) =>
+                          prevExercises.map((ex) =>
+                            ex.id === item.id ? { ...ex, series: text } : ex
+                          )
+                        )
+                      }
+                    />
+                    {selectedExercise.modo === "repeticoes" ? (
+                      <>
+                        <TextInput
+                          style={styles.input}
+                          placeholderTextColor="#fff"
+                          placeholder="Repetições"
+                          keyboardType="numeric"
+                          value={selectedExercise.repeticoes}
+                          onChangeText={(text) =>
+                            setSelectedExercises((prevExercises) =>
+                              prevExercises.map((ex) =>
+                                ex.id === item.id
+                                  ? { ...ex, repeticoes: text }
+                                  : ex
+                              )
+                            )
+                          }
+                        />
+                      </>
+                    ) : (
+                      <TextInput
+                        style={styles.input}
+                        placeholderTextColor="#fff"
+                        placeholder="Tempo (segundos)"
+                        keyboardType="numeric"
+                        value={selectedExercise.tempo}
+                        onChangeText={(text) =>
+                          setSelectedExercises((prevExercises) =>
+                            prevExercises.map((ex) =>
+                              ex.id === item.id ? { ...ex, tempo: text } : ex
+                            )
+                          )
+                        }
+                      />
+                    )}
+                  </View>
+                )}
+              </TouchableOpacity>
+            );
+          }}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContainer}
+        />
+        <TouchableOpacity style={styles.saveButton} onPress={handleSaveExercises}>
+          <Text style={styles.saveButtonText}>Confirmar</Text>
+        </TouchableOpacity>
+      </View>
+    </Provider>
   );
 };
 
@@ -420,8 +494,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#222222",
-    paddingHorizontal: 20,
-    paddingTop: 40,
+    paddingHorizontal: 10,
+    paddingTop: 20,
+  },
+  searchContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 10,
   },
   searchInput: {
     height: 40,
@@ -429,29 +508,50 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 5,
     paddingHorizontal: 10,
-    marginBottom: 20,
+    color: "#fff",
+    flex: 1,
+    marginRight: 10,
+    backgroundColor: "#333",
+  },
+  clearButton: {
+    backgroundColor: "#e74c3c",
+    padding: 8,
+    borderRadius: 20,
+  },
+  filterContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  filterButton: {
+    backgroundColor: "#2DCC70",
+    padding: 8,
+    borderRadius: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    flexGrow: 1,
+    marginHorizontal: 5,
+  },
+  filterButtonText: {
     color: "#fff",
   },
   listContainer: {
     paddingBottom: 20,
   },
   exerciseCard: {
-    flex: 0.5,
-    marginBottom: 20,
+    flex: 1,
+    margin: 5,
     padding: 10,
     borderWidth: 1,
     borderColor: "#ccc",
     borderRadius: 5,
-    position: "relative",
-  },
-  selectedIcon: {
-    position: "absolute",
-    top: 10,
-    right: 10,
+    backgroundColor: "#333",
+    width: "48%",
   },
   exerciseImage: {
     width: "100%",
-    height: 200,
+    height: 150,
     marginBottom: 10,
     borderRadius: 5,
   },
@@ -464,6 +564,11 @@ const styles = StyleSheet.create({
   exerciseMuscle: {
     fontSize: 14,
     color: "#aaa",
+  },
+  selectedIcon: {
+    position: "absolute",
+    top: 10,
+    right: 10,
   },
   selectedDataContainer: {
     marginTop: 10,
@@ -488,7 +593,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   saveButton: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     paddingVertical: 10,
     borderRadius: 5,
     alignItems: "center",
@@ -498,78 +603,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
     color: "#fff",
-  },
-  filterButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#2ecc71',
-    padding: 8,
-    borderRadius: 20,
-    marginBottom: 20,
-  },
-  filterButtonText: {
-    color: '#fff',
-    marginLeft: 5,
-  },
-  modalContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.8)',
-  },
-  modalView: {
-    margin: 20,
-    backgroundColor: '#333',
-    borderRadius: 20,
-    padding: 35,
-    alignItems: 'center',
-    width: '70%',
-    height: '70%',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    color: '#fff',
-  },
-  modalSubtitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginTop: 10,
-    marginBottom: 5,
-    color: '#fff',
-  },
-  modalButton: {
-    marginBottom: 5,
-    width: '100%',
-    padding: 10,
-    borderRadius: 5,
-    backgroundColor: '#444',
-    alignItems: 'center',
-  },
-  modalButtonActive: {
-    backgroundColor: '#2ecc71',
-  },
-  modalButtonText: {
-    color: '#fff',
-  },
-  modalCloseButton: {
-    marginTop: 20,
-    padding: 10,
-    borderRadius: 5,
-    alignItems: 'center',
-    width: '100%',
-  },
-  modalCloseButtonText: {
-    color: '#fff',
   },
 });
 

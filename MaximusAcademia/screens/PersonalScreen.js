@@ -205,6 +205,12 @@ const PersonalDashboard = ({ navigation }) => {
         <Text style={styles.buttonText}>Criar e Editar Treinos</Text>
       </TouchableOpacity>
       <TouchableOpacity
+        onPress={() => navigation.navigate("EditarPredefinidos")}
+        style={styles.button}
+      >
+        <Text style={styles.buttonText}>Treinos Predefinidos</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
         style={styles.button}
         onPress={() => navigation.navigate("Timer")}
       >
@@ -255,7 +261,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   button: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     alignItems: "center",
     justifyContent: "center",
     width: "100%",

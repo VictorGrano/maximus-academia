@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   button: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     padding: 12,
     borderRadius: 8,
     alignItems: "center",
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   loginLink: {
-    color: "#2ecc71",
+    color: "#2DCC70",
     textDecorationLine: "underline",
   },
 });

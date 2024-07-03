@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 40,
-    borderColor: "#2ecc71", // Cor da borda da busca
+    borderColor: "#444444", // Cor da borda da busca
     borderWidth: 1,
     marginBottom: 16,
     paddingLeft: 8,
@@ -119,9 +119,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     padding: 20,
     borderWidth: 1,
-    borderColor: "#2ecc71",
     borderRadius: 10,
     alignItems: "center",
+    backgroundColor: '#444444'
   },
   userName: {
     fontSize: 16,

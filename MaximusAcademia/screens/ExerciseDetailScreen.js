@@ -3,7 +3,6 @@ import { ScrollView, StyleSheet, Text, View, Image } from 'react-native';
 
 const ExerciseDetailScreen = ({ route }) => {
     const { exercise } = route.params;
-
     return (
         <ScrollView contentContainerStyle={styles.container}>
             <View style={styles.card}>
@@ -79,7 +78,7 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 18,
         marginBottom: 8,
-        color: '#2ecc71',
+        color: '#2DCC70',
     },
     text: {
         fontSize: 16,

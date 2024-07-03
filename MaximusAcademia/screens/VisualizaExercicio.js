@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 18,
     marginBottom: 8,
-    color: "#2ecc71",
+    color: "#2DCC70",
   },
   text: {
     fontSize: 16,
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     color: "white",
   },
   button: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     padding: 15,
     borderRadius: 5,
     alignItems: "center",

@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   card: {
-    marginBottom: 20,
+    flex: 1,
     backgroundColor: "#333333",
     borderRadius: 10,
     padding: 15,
@@ -105,16 +105,16 @@ const styles = StyleSheet.create({
   },
   treinoItem: {
     backgroundColor: "#444444",
-    borderRadius: 5,
-    padding: 10,
-    marginBottom: 10,
+    borderRadius: 10,
+    padding: 20,
+    marginBottom: 20,
   },
   treinoText: {
-    fontSize: 16,
+    fontSize: 18,
     color: "white",
   },
   button: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: "#2DCC70",
     alignItems: "center",
     justifyContent: "center",
     height: 50,

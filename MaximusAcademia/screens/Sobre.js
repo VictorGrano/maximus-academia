@@ -34,6 +34,12 @@ const SobreScreen = () => {
         {'\n'}Email: victordgrano@gmail.com
         {'\n'}Telefone: (17) 99671-5613
       </Text>
+      <Text style={styles.subTitle}>Agradecimentos:</Text>
+      <Text style={styles.text}>
+        Agradecimentos Especiais as pessoas que ajudaram a realizar o projeto:
+        {'\n'}Design: Raiara
+        {'\n'}Testers: João Guilherme e Heber
+      </Text>
       </View>
     </ScrollView>
   );
@@ -48,14 +54,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#2ecc71',
+    color: '#2DCC70',
     marginBottom: 20,
     textAlign: 'center',
   },
   subTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#2ecc71',
+    color: '#2DCC70',
     marginBottom: 10,
   },
   textContainer: {
