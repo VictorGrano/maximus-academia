@@ -422,10 +422,10 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   addExerciseButton: {
-    backgroundColor: "#3498db",
+    backgroundColor: "#2DCC70",
   },
   addTreinoButton: {
-    backgroundColor: "#2DCC70",
+    backgroundColor: "#13753B",
   },
   deleteButton: {
     backgroundColor: "#e74c3c",

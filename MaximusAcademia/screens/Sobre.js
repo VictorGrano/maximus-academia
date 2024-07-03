@@ -37,8 +37,9 @@ const SobreScreen = () => {
       <Text style={styles.subTitle}>Agradecimentos:</Text>
       <Text style={styles.text}>
         Agradecimentos Especiais as pessoas que ajudaram a realizar o projeto:
-        {'\n'}Design: Raiara
-        {'\n'}Testers: João Guilherme e Heber
+        {'\n'}Desenvolvedor: Victor Grano
+        {'\n'}Design: Raiara Villa Bastos
+        {'\n'}Tester: João Guilherme Agustoni Martins
       </Text>
       </View>
     </ScrollView>

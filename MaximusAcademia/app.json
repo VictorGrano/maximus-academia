@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "MaximusAcademia",
-    "slug": "MaximusAcademia",
+    "name": "STF Academia",
+    "slug": "stf-academia",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -29,7 +29,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": "a2521e2d-43de-43e9-8ff9-03f8c456b0fb"
+        "projectId": "91a25ad8-c2e3-4bb5-bad8-6c2e8ecea5e4"
       }
     }
   }
